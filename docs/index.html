@@ -736,7 +736,7 @@
       <div class="card">
         <div class="form-group"><label for="leads-scenario">Try an example</label><select id="leads-scenario" onchange="loadWorkflowScenario('leads', this.value)"><option value="default">Demo request</option><option value="alternate">Early-stage inquiry</option></select><p class="form-note">Fictional example loaded. Edit the fields or run the workflow to see its current result.</p></div>
         <div class="card-title">🎯 Analyze New Lead</div>
-        <p class="form-note">The model generates this assessment without verified web research. Review all facts and use fictional details.</p>
+        <p class="form-note">Lead intelligence estimates follow-up priority from the submitted lead message. Email triage routes an incoming message by intent. No company research source is connected; verify fit before qualifying.</p>
         <div class="grid-2">
           <div>
             <div class="form-group">
@@ -1214,7 +1214,9 @@ async function analyzeLead() {
           <div class="result-item"><div class="result-label">Request ID</div><div class="result-value" style="font-family:'DM Mono',monospace;font-size:12px;">${d.request_id}</div></div>
         </div>
         <hr class="divider">
-        <div class="result-label">Score Reasoning</div>
+        <div class="result-label">Submitted evidence</div>
+        <div class="result-text">${d.research_summary || 'No lead message provided.'}</div>
+        <div class="result-label">Preliminary follow-up reasoning</div>
         <div class="result-text">${d.score_reasoning || '—'}</div>
         <div style="margin-top:16px;">
           <div class="result-label">Drafted Email Subject</div>

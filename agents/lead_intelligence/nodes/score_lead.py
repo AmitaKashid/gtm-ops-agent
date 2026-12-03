@@ -57,6 +57,11 @@ SCORING_PROMPT = ChatPromptTemplate.from_messages([
         - Has budget for software tools
         - Shows genuine interest in data/analytics
 
+        You have no web research access. Use only submitted information.
+        Unknown industry, company size, budget or authority are not evidence of fit.
+        Never invent facts or assume company characteristics from its name.
+        Score is a preliminary follow-up priority, not a confirmed qualification.
+
         Score rules:
         HIGH — Matches ICP well, clear business need,
                good company size, relevant industry
@@ -189,7 +194,13 @@ async def score_lead(state: LeadState) -> LeadState:
         state["score_reasoning"] = score_data[
             "score_reasoning"
         ]
-        state["is_qualified"] = score_data["is_qualified"]
+        # No verified company enrichment exists in this workflow.
+        # Do not turn missing fit evidence into a binary qualification decision.
+        state["is_qualified"] = None
+        if state["score"] == "HIGH":
+            state["score"] = "MEDIUM"
+            state["score_reasoning"] += " Follow-up priority capped until company fit is verified."
+
 
         logger.info(
             f"[{state.get('request_id')}] "

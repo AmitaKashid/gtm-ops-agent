@@ -31,7 +31,23 @@ def test_lead_analysis_with_stubbed_models(monkeypatch):
     assert response.status_code == 200
     result = response.json()
     assert result["company_name"] == "Example Corp"
-    assert result["score"] == "HIGH"
-    assert result["is_qualified"] is True
+    assert result["score"] == "MEDIUM"
+    assert result["is_qualified"] is None
+    assert result["industry"] == "UNKNOWN"
+    assert result["research_summary"] == "Need analytics"
     assert result["draft_email_subject"] == "Analytics discussion"
     assert result["completed"] is True
+
+
+def test_lead_assessment_does_not_invent_external_research(monkeypatch):
+    research = importlib.import_module('agents.lead_intelligence.nodes.research_company')
+    scoring = importlib.import_module('agents.lead_intelligence.nodes.score_lead')
+    drafting = importlib.import_module('agents.lead_intelligence.nodes.draft_email')
+    monkeypatch.setattr(research, 'get_llm', lambda: (_ for _ in ()).throw(AssertionError('unexpected research call')))
+    monkeypatch.setattr(scoring, 'get_llm', lambda: fake_model('SCORE: HIGH\nREASONING: Requested a demo\nIS_QUALIFIED: true'))
+    monkeypatch.setattr(drafting, 'get_llm', lambda: fake_model('SUBJECT: Demo\nBODY: Let us talk.'))
+    with TestClient(app) as client:
+        data = client.post('/leads/analyze', json={'company_name':'Fictional Analytics', 'message':'Please schedule a demo.'}).json()
+    assert data['research_summary'] == 'Please schedule a demo.'
+    assert data['industry'] == 'UNKNOWN' and data['company_size'] == 'UNKNOWN'
+    assert data['is_qualified'] is None and data['score'] == 'MEDIUM'

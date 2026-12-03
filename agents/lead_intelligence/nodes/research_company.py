@@ -128,84 +128,13 @@ def parse_research_response(response_text: str) -> dict:
 
 
 async def research_company(state: LeadState) -> LeadState:
-    """
-    Node 2 — Research company using LLM.
-
-    What it does:
-    1. Checks if parse_lead failed — stops if so
-    2. Gets correct LLM (Groq or Ollama)
-    3. Sends research prompt to LLM
-    4. Parses structured response
-    5. Updates state with research findings
-
-    Input state fields used:
-        company_name, message, request_id
-
-    Output state fields added:
-        company_size, industry,
-        company_description, research_summary,
-        research_completed
-    """
-
-    # ==========================================
-    # Step 1 — Check if previous node failed
-    # If parse_lead set an error — stop here
-    # No point researching invalid data
-    # ==========================================
+    """Use submitted evidence only; this workflow has no company research connector."""
     if state.get("error"):
-        logger.warning(
-            f"[{state.get('request_id')}] "
-            f"Node 2: Skipping — previous node failed"
-        )
         return state
-
-    logger.info(
-        f"[{state.get('request_id')}] "
-        f"Node 2: Researching {state['company_name']}"
-    )
-
-    # ==========================================
-    # Step 2 — Call LLM for research
-    # ==========================================
-    try:
-        llm = get_llm()
-        chain = RESEARCH_PROMPT | llm
-
-        response = await chain.ainvoke({
-            "company_name": state["company_name"],
-            "message": state.get("message", "No message provided")
-        })
-
-        # ==========================================
-        # Step 3 — Parse structured response
-        # ==========================================
-        research_data = parse_research_response(
-            response.content
-        )
-
-        # ==========================================
-        # Step 4 — Update state with findings
-        # ==========================================
-        state["company_size"] = research_data["company_size"]
-        state["industry"] = research_data["industry"]
-        state["company_description"] = research_data[
-            "company_description"
-        ]
-        state["research_summary"] = research_data[
-            "research_summary"
-        ]
-        state["research_completed"] = True
-
-        logger.info(
-            f"[{state.get('request_id')}] "
-            f"Node 2: Research complete — "
-            f"industry={state['industry']} "
-            f"size={state['company_size']}"
-        )
-
-    except Exception:
-        logger.exception("[%s] %s failed", state.get("request_id"), "Company research")
-        state["error"] = "Company research failed; review provider configuration and logs."
-        state["completed"] = False
-
+    message = (state.get("message") or "").strip()
+    state["company_size"] = "UNKNOWN"
+    state["industry"] = "UNKNOWN"
+    state["company_description"] = "UNKNOWN"
+    state["research_summary"] = message or "No lead message provided."
+    state["research_completed"] = False
     return state

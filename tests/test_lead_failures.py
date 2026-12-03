@@ -19,7 +19,7 @@ def test_model_failures_never_mark_lead_completed(monkeypatch):
     research = importlib.import_module('agents.lead_intelligence.nodes.research_company')
     score = importlib.import_module('agents.lead_intelligence.nodes.score_lead')
     draft = importlib.import_module('agents.lead_intelligence.nodes.draft_email')
-    for failing in ('research', 'score', 'draft'):
+    for failing in ('score', 'draft'):
         monkeypatch.setattr(research, 'get_llm', lambda: failure() if failing == 'research' else success('INDUSTRY: Technology\nSUMMARY: Analytics'))
         monkeypatch.setattr(score, 'get_llm', lambda: failure() if failing == 'score' else success('SCORE: HIGH\nIS_QUALIFIED: true'))
         monkeypatch.setattr(draft, 'get_llm', lambda: failure() if failing == 'draft' else success('SUBJECT: Hello\nBODY: Hello'))
