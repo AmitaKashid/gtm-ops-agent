@@ -557,6 +557,14 @@
   @media(max-width:1100px) { .task-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
   @media(max-width:768px) { .content { padding:20px; } .nav-item { width:auto; } .welcome { padding:26px; } }
   @media(max-width:480px) { .task-grid { grid-template-columns:1fr; } }
+  .sandbox-fields { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:4px 20px; }
+  .sandbox-fields label { font-size:14px; }
+  .sandbox-flow { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:14px; }
+  .sandbox-step { padding:18px; border:1px solid var(--border); border-radius:8px; background:#f7faf7; min-width:0; }
+  .sandbox-step h3 { margin:0 0 8px; font-size:16px; }
+  .sandbox-step strong { display:block; font-size:18px; color:var(--accent); overflow-wrap:anywhere; }
+  .sandbox-step p { margin:8px 0 0; color:var(--text-muted); font-size:14px; }
+  @media(max-width:768px) { .sandbox-fields,.sandbox-flow { grid-template-columns:1fr; } }
 </style>
 </head>
 <body>
@@ -580,6 +588,9 @@
   <nav class="nav">
     <div class="nav-section">
       <div class="nav-label">Overview</div>
+      <button type="button" class="nav-item" onclick="showPage('sandbox')">
+        <span class="nav-icon" aria-hidden="true">◇</span> GTM Playground
+      </button>
       <button type="button" class="nav-item active" onclick="showPage('dashboard')">
         <span class="nav-icon" aria-hidden="true">▦</span> Dashboard
       </button>
@@ -644,6 +655,7 @@
       <section class="workspace-section" aria-labelledby="tasks-title">
         <div class="section-heading"><div><h2 id="tasks-title">What would you like to do?</h2><p>Choose a workflow to get started.</p></div><span class="health-pill">Service <strong id="healthStatus">—</strong></span></div>
         <div class="task-grid">
+          <button class="task-card" type="button" onclick="showPage('sandbox')"><span class="task-icon">◇</span><strong>Explore the GTM flow</strong><span>Change a fictional lead and see routing, replay, and CRM review together.</span><small>NO SIGN-IN · FICTIONAL</small></button>
           <button class="task-card" type="button" onclick="showPage('crm-review')"><span class="task-icon">▤</span><strong>Try CRM field review</strong><span>Review fictional connector data and see what needs verification.</span><small>NO SIGN-IN · FICTIONAL</small></button>
           <button class="task-card" type="button" onclick="showPage('routing')"><span class="task-icon">↗</span><strong>Try inbound routing</strong><span>See how fictional leads are routed and why.</span><small>NO SIGN-IN</small></button>
           <button class="task-card" type="button" onclick="showPage('leads')"><span class="task-icon">↗</span><strong>Analyze a lead</strong><span>Assess interest and draft a reply.</span><small>LEAD INTELLIGENCE</small></button>
@@ -653,6 +665,33 @@
         </div>
       </section>
       <div class="availability-note"><strong>More workflows</strong><span>Competitor monitoring and HR onboarding are unavailable in the public demo.</span></div>
+    </div>
+
+    <div class="page" id="page-sandbox">
+      <div class="card">
+        <div class="card-title">Explore the GTM flow</div>
+        <p class="form-note">Change the fictional signals to see how the rules respond. No account, external CRM, model key, or personal data is needed.</p>
+        <div class="sandbox-fields" onchange="invalidateSandbox()">
+          <div class="form-group"><label for="sandbox-customer">Customer status</label><select id="sandbox-customer"><option value="new">New prospect</option><option value="existing">Existing customer</option><option value="unknown">Unknown</option></select></div>
+          <div class="form-group"><label for="sandbox-opportunity">Open opportunity</label><select id="sandbox-opportunity"><option value="none">No</option><option value="open">Yes</option><option value="unknown">Unknown</option></select></div>
+          <div class="form-group"><label for="sandbox-territory">Territory</label><select id="sandbox-territory"><option value="dach">Germany, Austria or Switzerland</option><option value="other">Other territory</option><option value="unknown">Unknown</option></select></div>
+          <div class="form-group"><label for="sandbox-size">Company size</label><select id="sandbox-size"><option value="large">75 employees</option><option value="small">25 employees</option><option value="unknown">Unknown</option></select></div>
+          <div class="form-group"><label for="sandbox-intent">Signal</label><select id="sandbox-intent"><option value="demo_request">Demo request</option><option value="content_download">Content download</option></select></div>
+          <div class="form-group"><label for="sandbox-owner">CRM owner</label><select id="sandbox-owner"><option value="present">Returned</option><option value="unavailable">Not returned or empty</option></select></div>
+          <div class="form-group"><label for="sandbox-amount">Deal amount</label><select id="sandbox-amount"><option value="unavailable">Not returned or empty</option><option value="present">Returned</option></select></div>
+        </div>
+        <button class="btn btn-primary" type="button" onclick="runSandbox()">Run scenario</button>
+        <p id="sandbox-error" role="status" aria-live="polite"></p>
+      </div>
+      <div class="card" id="sandbox-output" hidden aria-live="polite">
+        <div class="card-title">Decision trace</div>
+        <div class="sandbox-flow">
+          <section class="sandbox-step"><h3>Route proposal</h3><strong id="sandbox-route"></strong><p id="sandbox-reason"></p></section>
+          <section class="sandbox-step"><h3>Repeated event</h3><strong id="sandbox-replay"></strong><p>The same event is evaluated twice within one request. This does not demonstrate cross-request deduplication.</p></section>
+          <section class="sandbox-step"><h3>CRM review</h3><strong id="sandbox-review"></strong><p id="sandbox-review-detail"></p></section>
+        </div>
+        <p class="form-note" style="margin-top:20px">Unreturned fields need verification; they are not confirmed defects. No CRM data was read or changed, and no message was sent.</p>
+      </div>
     </div>
 
     <!-- Fixed fictional connector-shaped records; no HubSpot access. -->
@@ -857,9 +896,11 @@ function setApiUrl() {
   checkHealth();
 }
 
+let sandboxVersion = 0;
 let routingDemoVersion = 0;
 let crmReviewDemoVersion = 0;
 function showPage(page) {
+  sandboxVersion++;
   routingDemoVersion++;
   crmReviewDemoVersion++;
   document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
@@ -874,6 +915,7 @@ function showPage(page) {
 
   const titles = {
     dashboard: ['Dashboard', 'Choose a task and work with sample data'],
+    sandbox: ['GTM Playground', 'Explore fictional routing and CRM signals'],
     routing: ['Inbound routing', 'Try an explainable example with fictional data'],
     'crm-review': ['CRM field review', 'Explore a fictional read-only review'],
     leads: ['Lead Intelligence', 'Assess interest and draft an email for review'],
@@ -934,6 +976,42 @@ async function runCrmReviewDemo() {
     result.hidden = false;
   } catch (e) {
     if (version === crmReviewDemoVersion) error.textContent = 'Could not load the example. The service may be starting; please try again.';
+  }
+}
+
+function invalidateSandbox() {
+  sandboxVersion++;
+  document.getElementById('sandbox-output').hidden = true;
+  document.getElementById('sandbox-error').textContent = '';
+}
+
+async function runSandbox() {
+  const version = ++sandboxVersion;
+  const result = document.getElementById('sandbox-output');
+  const error = document.getElementById('sandbox-error');
+  result.hidden = true;
+  error.textContent = 'Running scenario…';
+  const keys = ['customer', 'opportunity', 'territory', 'size', 'intent', 'owner', 'amount'];
+  const params = new URLSearchParams();
+  keys.forEach(key => params.set(key, document.getElementById('sandbox-' + key).value));
+  try {
+    if (!API_URL) throw new Error('API not configured');
+    const response = await fetch(API_URL + '/demo/sandbox?' + params.toString());
+    if (!response.ok) throw new Error('API unavailable');
+    const data = await response.json();
+    if (version !== sandboxVersion) return;
+    document.getElementById('sandbox-route').textContent = data.route.decision.replaceAll('_', ' ');
+    document.getElementById('sandbox-reason').textContent = 'Rule: ' + data.route.reason.replaceAll('_', ' ');
+    document.getElementById('sandbox-replay').textContent = data.replay.decision;
+    document.getElementById('sandbox-review').textContent = data.crm_review.review_candidates ? 'Needs verification' : 'Fields returned';
+    const parts = [];
+    if (data.crm_review.owner_unreturned_or_empty) parts.push('owner');
+    if (data.crm_review.amount_unreturned_or_empty) parts.push('amount');
+    document.getElementById('sandbox-review-detail').textContent = parts.length ? 'Not returned or empty: ' + parts.join(', ') + '.' : 'Owner and amount were returned. Other CRM checks were not evaluated.';
+    error.textContent = '';
+    result.hidden = false;
+  } catch (e) {
+    if (version === sandboxVersion) error.textContent = 'Could not load the scenario. The service may be starting; please try again.';
   }
 }
 

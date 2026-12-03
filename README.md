@@ -8,8 +8,8 @@ A demonstration workspace for lead analysis, email triage, meeting summaries, an
 
 ## Recruiter walkthrough
 
-1. Open the [public demo](https://gtm-ops-agent.onrender.com/) or [GitHub Pages](https://amitakashid.github.io/gtm-ops-agent/). Select **Try inbound routing**, choose a fictional scenario, and select **Run example**. No sign-in or model-provider key is required; the hosted API may take time to wake up.
-2. Compare the new-lead, existing-opportunity and unknown-status decisions. Then choose **Try CRM field review** to explore three fictional records through the same presence rule used by the read-only CLI. The public example does not access HubSpot or change CRM data.
+1. Open the [public demo](https://gtm-ops-agent.onrender.com/) or [GitHub Pages](https://amitakashid.github.io/gtm-ops-agent/). Select **Explore the GTM flow**, change the fictional signals, and run a scenario. No sign-in or model-provider key is required; the hosted API may take time to wake up.
+2. Compare new prospects, existing customers and unknown status. See the route and reason, within-request replay handling, and CRM field review. These examples do not access HubSpot or change CRM data.
 3. Explore the [evaluation](evaluation/CRM_RULES_BENCHMARK.md) and [engineering case study](docs/PORTFOLIO.md). The [workspace](https://gtm-ops-workspace.onrender.com/workspace-app) is a separate, membership-restricted preview.
 
 ## Design at a glance
@@ -67,11 +67,11 @@ Open `http://127.0.0.1:8010/` for the dashboard, `/docs` for the API reference, 
 
 The [3 December 2026 CI run](https://github.com/AmitaKashid/gtm-ops-agent/actions/runs/47214399478) on commit `2f59af9` passed 187 tests, including PostgreSQL-backed checks. Automated tests include mocked providers; a passing test suite alone does not establish that external services are configured or that generated content is accurate.
 
-The [CRM rule evaluation](evaluation/CRM_RULES_BENCHMARK.md) records a reproducible before-and-after experiment on 32 synthetic edge cases. Its limitations and raw results are included; the numbers are not estimates of real-world accuracy.
+The [sandbox validation](evaluation/SANDBOX_VALIDATION.md) checks 648 combinations of fictional inputs against an explicit decision table. The [CRM rule evaluation](evaluation/CRM_RULES_BENCHMARK.md) records a reproducible before-and-after experiment on 32 synthetic edge cases. Its limitations and raw results are included; the numbers are not estimates of real-world accuracy.
 
 ## n8n workflows
 
-`n8n/workflows/` contains inactive workflow exports; importing, configuring and publishing a workflow is required to run it. A local n8n HubSpot inventory and a separate CLI review were run on three operator-reported test-account deals. The new [n8n-to-GTM bridge](docs/N8N_HUBSPOT_BRIDGE.md) is disabled by default and has not yet been verified end to end with live services. A published local workflow runs only while its host and n8n are running. It does not update the public demo or write to HubSpot. See the [integration guide](docs/HUBSPOT_READ_ONLY.md).
+`n8n/workflows/` contains inactive workflow exports; importing, configuring and publishing a workflow is required to run it. A local n8n HubSpot inventory and a separate CLI review were run on three operator-reported test-account deals. The [n8n-to-GTM bridge](docs/N8N_HUBSPOT_BRIDGE.md) is disabled by default; the operator reported a local manual test using a HubSpot test account. A scheduled run has not been verified. A published local workflow runs only while its host and n8n are running. It does not update the public demo or write to HubSpot. See the [integration guide](docs/HUBSPOT_READ_ONLY.md).
 
 ## Licensing
 

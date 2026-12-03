@@ -1,10 +1,12 @@
 """Read-only fictional examples for the public portfolio demo."""
 from datetime import datetime, timezone
+from typing import Annotated
 
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Request
 from fastapi.responses import JSONResponse
 
 from gtm_engine.routing import PreviewRequest, preview
+from gtm_engine.public_sandbox import SandboxChoices, run_sandbox
 
 router = APIRouter(prefix='/demo', tags=['Public demo'])
 
@@ -44,3 +46,13 @@ async def demo_crm_review():
         'note': ('Fictional records; no HubSpot account was accessed and no CRM '
                  'change or notification was made.'),
     }, headers={'Cache-Control': 'no-store'})
+
+
+@router.get('/sandbox')
+async def demo_sandbox(request: Request, choices: Annotated[SandboxChoices, Depends()]):
+    """Use predefined choices; do not process arbitrary customer inputs."""
+    allowed = set(SandboxChoices.model_fields)
+    if any(key not in allowed or len(request.query_params.getlist(key)) != 1 for key in request.query_params):
+        raise HTTPException(status_code=400, detail='Unsupported or repeated selection')
+    return JSONResponse(run_sandbox(choices, datetime.now(timezone.utc)),
+                        headers={'Cache-Control': 'no-store'})

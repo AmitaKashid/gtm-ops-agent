@@ -6,7 +6,7 @@ A sales team needs to decide whether an inbound event concerns a new prospect, a
 
 ## Try it
 
-- [Public demo](https://gtm-ops-agent.onrender.com/): select **Try inbound routing**, choose a scenario and run it. The example uses fixed fictional inputs and returns a proposed decision and rule reason. No sign-in, model call, database write, CRM write or message is involved. A free-tier service can take time to wake.
+- [Public demo](https://gtm-ops-agent.onrender.com/): select **Explore the GTM flow**, change fictional selections and run a scenario. The example uses fixed fictional inputs and returns a proposed decision and rule reason. No sign-in, model call, database write, CRM write or message is involved. A free-tier service can take time to wake.
 - [GitHub Pages](https://amitakashid.github.io/gtm-ops-agent/): the same demo interface, configured to call the Render API. The service must be reachable and permit the Pages origin.
 - [Signed-in workspace](https://gtm-ops-workspace.onrender.com/workspace-app): membership is required. This preview supports accounts, deals, CRM scans and a caller-supplied routing preview. Access is not provided to public demo visitors automatically.
 
@@ -18,8 +18,8 @@ was unreturned or empty. The connector does not verify account type; an
 unreturned value is not proof of a defect. The public CRM review demonstrates
 the same rule with fixed fictional records, not live HubSpot data. The optional
 [n8n-to-GTM bridge](N8N_HUBSPOT_BRIDGE.md) sends only presence flags to the
-local API and requires a separate token; its end-to-end live execution remains
-to be verified. No CRM changes or notifications are performed.
+local API and requires a separate token; the operator reported a manual run
+on three test-account deals. An automatic scheduled run remains to be verified. No CRM changes or notifications are performed.
 
 ## How the routing slice works
 
@@ -34,6 +34,7 @@ to be verified. No CRM changes or notifications are performed.
 
 | Measure | Observed | Scope |
 | --- | --- | --- |
+| Sandbox decision, replay and field review | 648/648 combinations | Synthetic grid checked against a project-authored reference table; [method](../evaluation/SANDBOX_VALIDATION.md). |
 | CRM exact issue-set matches | 25/32 before, 32/32 after | 32 synthetic cases authored alongside the change; targeted regression evidence, not independent accuracy. |
 | CRM incomplete-data recall | 11/17 before, 17/17 after | Same synthetic dataset and policy. |
 | Routing rule scenarios | 15/15 matched | Synthetic cases written alongside policy, not independently labeled. |
@@ -46,7 +47,7 @@ The [CRM experiment](../evaluation/CRM_RULES_BENCHMARK.md) provides methodology,
 - Unknown is distinct from false: missing customer status routes to review rather than silently treating a customer as a new prospect.
 - All conflicting payloads for a repeated ID are held instead of selecting whichever arrived first. Batch conflict detection is distinct from the optional, disabled-by-default database ledger described below.
 - The public sample endpoint never accepts arbitrary lead information. The workspace requires sign-in and organization membership. These controls do not establish production-grade security or privacy compliance.
-- The optional ledger has been exercised in a PostgreSQL test; it is not evidence of production operation. A read-only HubSpot CLI and a separate n8n inventory were run on three fictional test-account deals. The new n8n-to-GTM bridge is unverified with live services until an end-to-end execution is observed. Next: explicit human approval before any external write, a separately reviewed holdout, and hosted latency/failure measurements.
+- The optional ledger has been exercised in a PostgreSQL test; it is not evidence of production operation. A read-only HubSpot CLI and a separate n8n inventory were run on three fictional test-account deals. The n8n-to-GTM bridge was reported working in a local manual test; the scheduled execution has not been verified. Next: explicit human approval before any external write, a separately reviewed holdout, and hosted latency/failure measurements.
 
 ## Resume wording grounded in the evidence
 

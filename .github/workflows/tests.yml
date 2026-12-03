@@ -46,6 +46,8 @@ jobs:
         run: node tests/public-routing-smoke.cjs
       - name: Check public CRM review demo
         run: node tests/public-crm-review-smoke.cjs
+      - name: Check public sandbox behavior
+        run: node tests/public-sandbox-smoke.cjs
       - name: Check HubSpot workflow aggregation
         run: node tests/n8n-hubspot-smoke.cjs
       - name: Check n8n local CRM bridge template
