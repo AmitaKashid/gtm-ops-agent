@@ -18,6 +18,7 @@ let accountRequestVersion = 0;
 let crmRequestVersion = 0;
 let dealRequestVersion = 0;
 let workspaceScanVersion = 0;
+let routingVersion = 0;
 const $ = id => document.getElementById(id);
 const b64 = bytes => btoa(String.fromCharCode(...bytes)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 function message(text, error = false) { const box = $('message'); box.textContent = text; box.classList.toggle('error', error); }
@@ -119,8 +120,30 @@ async function loadWorkspace() {
 }
 
 $('sign-in').addEventListener('click', () => signIn().catch(() => message('Could not start sign-in. Check the workspace configuration and try again.', true)));
-$('sign-out').addEventListener('click', () => { sessionVersion++; accountRequestVersion++; crmRequestVersion++; dealRequestVersion++; workspaceScanVersion++; accessToken = null; organizations = []; $('organization').replaceChildren(); $('account-list').replaceChildren(); $('deal-account').replaceChildren(); $('deal-list').replaceChildren(); $('account-status').textContent = ''; $('deals-status').textContent = ''; for (const id of ['account-name','deal-name','deal-stage','deal-owner','deal-value','deal-email','deal-phone','deal-contact-date','deal-stage-date']) $(id).value = ''; $('crm-result').textContent = ''; $('crm-workspace-result').textContent = ''; $('workspace').hidden = true; $('sign-in').hidden = false; $('sign-out').hidden = true; message('Signed out of this workspace. Your identity-provider session may still be active.'); });
-$('organization').addEventListener('change', () => { accountRequestVersion++; dealRequestVersion++; crmRequestVersion++; workspaceScanVersion++; $('account-list').replaceChildren(); $('deal-account').replaceChildren(); $('deal-list').replaceChildren(); $('account-status').textContent = ''; $('deals-status').textContent = ''; for (const id of ['account-name','deal-name','deal-stage','deal-owner','deal-value','deal-email','deal-phone','deal-contact-date','deal-stage-date']) $(id).value = ''; $('crm-result').textContent = ''; $('crm-workspace-result').textContent = ''; $('deal-submit').disabled = true; Promise.all([loadAccounts(), loadDeals()]).catch(err => message(err.message, true)); });
+$('sign-out').addEventListener('click', () => { sessionVersion++; accountRequestVersion++; crmRequestVersion++; dealRequestVersion++; workspaceScanVersion++; clearRouting(); accessToken = null; organizations = []; $('organization').replaceChildren(); $('account-list').replaceChildren(); $('deal-account').replaceChildren(); $('deal-list').replaceChildren(); $('account-status').textContent = ''; $('deals-status').textContent = ''; for (const id of ['account-name','deal-name','deal-stage','deal-owner','deal-value','deal-email','deal-phone','deal-contact-date','deal-stage-date']) $(id).value = ''; $('crm-result').textContent = ''; $('crm-workspace-result').textContent = ''; $('workspace').hidden = true; $('sign-in').hidden = false; $('sign-out').hidden = true; message('Signed out of this workspace. Your identity-provider session may still be active.'); });
+$('organization').addEventListener('change', () => { accountRequestVersion++; dealRequestVersion++; crmRequestVersion++; workspaceScanVersion++; clearRouting(); $('account-list').replaceChildren(); $('deal-account').replaceChildren(); $('deal-list').replaceChildren(); $('account-status').textContent = ''; $('deals-status').textContent = ''; for (const id of ['account-name','deal-name','deal-stage','deal-owner','deal-value','deal-email','deal-phone','deal-contact-date','deal-stage-date']) $(id).value = ''; $('crm-result').textContent = ''; $('crm-workspace-result').textContent = ''; $('deal-submit').disabled = true; Promise.all([loadAccounts(), loadDeals()]).catch(err => message(err.message, true)); });
+function clearRouting() {
+  routingVersion++;
+  for (const id of ['routing-domain','routing-size','routing-owner']) $(id).value = '';
+  $('routing-customer').value = 'unknown'; $('routing-opportunity').value = 'unknown';
+  $('routing-result').textContent = '';
+}
+$('routing-form').addEventListener('submit', async event => {
+  event.preventDefault();
+  const organization = $('organization').value, currentSession = sessionVersion, version = ++routingVersion;
+  if (!organization || !accessToken) return;
+  const now = new Date().toISOString(), value = id => $(id).value;
+  const boolean = id => value(id) === 'unknown' ? null : value(id) === 'yes';
+  const input = {event_id: randomString(), event_type:value('routing-event'), occurred_at:now, country:value('routing-country'), company_domain:value('routing-domain').trim() || null, employee_count:value('routing-size') ? Number(value('routing-size')) : null, known_customer:boolean('routing-customer'), open_opportunity:boolean('routing-opportunity'), existing_owner:value('routing-owner').trim() || null};
+  const button = $('routing-submit'); button.disabled = true; $('routing-result').textContent = 'Evaluating…';
+  try {
+    const result = await api('/workspace/organizations/' + encodeURIComponent(organization) + '/routing/preview', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({as_of:now, events:[input]})});
+    if (currentSession !== sessionVersion || version !== routingVersion || organization !== $('organization').value) return;
+    const item = result.results[0];
+    $('routing-result').textContent = `Proposed route: ${item.decision.replaceAll('_', ' ')}. Reason: ${item.reason.replaceAll('_', ' ')}.${item.owner ? ' Owner: ' + item.owner + '.' : ''} Preview only; no action taken.`;
+  } catch (err) { if (currentSession === sessionVersion && version === routingVersion && organization === $('organization').value) $('routing-result').textContent = 'Could not preview the route. Check the fields and try again.'; }
+  finally { button.disabled = false; }
+});
 $('crm-scan').addEventListener('click', async () => {
   const organization = $('organization').value, currentSession = sessionVersion, requestVersion = ++crmRequestVersion;
   if (!organization || !accessToken) return;

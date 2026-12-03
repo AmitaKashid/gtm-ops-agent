@@ -12,6 +12,7 @@ from fastapi import APIRouter, Depends, HTTPException, status
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from pydantic import BaseModel, ConfigDict, Field
 
+from gtm_engine.routing import PreviewRequest, preview
 from workspace_db.accounts import create_account, list_accounts
 from workspace_db.connection import DatabaseConfigurationError, prepare_database_url
 from workspace_db.deals import AccountNotFound, TooManyDeals, create_deal, list_deals
@@ -215,3 +216,14 @@ async def scan_workspace_crm(organization_id: UUID, identity=Depends(workspace_i
     except HTTPException:
         logger.error('Workspace CRM scan failed')
         raise HTTPException(status_code=500, detail='CRM scan failed') from None
+
+
+@router.post('/organizations/{organization_id}/routing/preview')
+async def preview_routing(organization_id: UUID, body: PreviewRequest, identity=Depends(workspace_identity), conn=Depends(workspace_connection)):
+    """Preview illustrative decisions using supplied facts; no actions are taken."""
+    try:
+        async with conn.transaction():
+            await require_membership(conn, identity, organization_id, Permission.READ)
+            return preview(body)
+    except AccessDenied:
+        raise HTTPException(status_code=403, detail='Access denied') from None

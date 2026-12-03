@@ -237,3 +237,32 @@ def test_authenticated_hosted_workspace_rate_limit_returns_429(app, token_setup,
     assert response.status_code == 429
     assert response.headers['retry-after'] == '60'
     assert conn.closed
+
+
+def test_routing_preview_requires_identity_and_organization_membership(app, token_setup, monkeypatch):
+    class Transaction:
+        async def __aenter__(self): pass
+        async def __aexit__(self, *args): pass
+    class Connection:
+        def transaction(self): return Transaction()
+    async def db():
+        yield Connection()
+    app.dependency_overrides[workspace.workspace_connection] = db
+    org = uuid4()
+    async def membership(conn, identity, organization, permission):
+        if organization != org:
+            raise workspace.AccessDenied()
+        assert identity.subject == 'person'
+        assert permission == workspace.Permission.READ
+    monkeypatch.setattr(workspace, 'require_membership', membership)
+    body = {'as_of':'2026-12-03T12:00:00Z', 'events':[{'event_id':'one', 'event_type':'demo_request', 'occurred_at':'2026-12-03T12:00:00Z', 'country':'DE', 'company_domain':'example.com', 'employee_count':50, 'known_customer':False, 'open_opportunity':False}]}
+    client = TestClient(app)
+    path = f'/workspace/organizations/{org}/routing/preview'
+    assert client.post(path, json=body).status_code == 401
+    headers = {'Authorization': 'Bearer ' + token_setup()}
+    assert client.post(f'/workspace/organizations/{uuid4()}/routing/preview', headers=headers, json=body).status_code == 403
+    response = client.post(path, headers=headers, json=body)
+    assert response.status_code == 200
+    assert response.json()['results'][0]['decision'] == 'sales'
+    body['events'][0]['known_customer'] = 'false'
+    assert client.post(path, headers=headers, json=body).status_code == 422
