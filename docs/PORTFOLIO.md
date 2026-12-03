@@ -10,6 +10,17 @@ A sales team needs to decide whether an inbound event concerns a new prospect, a
 - [GitHub Pages](https://amitakashid.github.io/gtm-ops-agent/): the same demo interface, configured to call the Render API. The service must be reachable and permit the Pages origin.
 - [Signed-in workspace](https://gtm-ops-workspace.onrender.com/workspace-app): membership is required. This preview supports accounts, deals, CRM scans and a caller-supplied routing preview. Access is not provided to public demo visitors automatically.
 
+## HubSpot read-only experiment
+
+On 3 December 2026 the operator reported a local test-account CLI run with
+3 deals over 1 page, no truncation and 1 review candidate because its amount
+was unreturned or empty. The connector does not verify account type; an
+unreturned value is not proof of a defect. The public CRM review demonstrates
+the same rule with fixed fictional records, not live HubSpot data. The optional
+[n8n-to-GTM bridge](N8N_HUBSPOT_BRIDGE.md) sends only presence flags to the
+local API and requires a separate token; its end-to-end live execution remains
+to be verified. No CRM changes or notifications are performed.
+
 ## How the routing slice works
 
 1. The public endpoint accepts one of three scenario names and constructs a fixed fictional event server-side. The workspace endpoint accepts a bounded batch after identity and organization membership checks.
@@ -33,9 +44,9 @@ The [CRM experiment](../evaluation/CRM_RULES_BENCHMARK.md) provides methodology,
 ## Engineering decisions and next experiments
 
 - Unknown is distinct from false: missing customer status routes to review rather than silently treating a customer as a new prospect.
-- All conflicting payloads for a repeated ID are held, instead of selecting whichever arrived first. This protection applies only inside one request; durable idempotency requires persistent keys, atomic writes and concurrency tests.
+- All conflicting payloads for a repeated ID are held instead of selecting whichever arrived first. Batch conflict detection is distinct from the optional, disabled-by-default database ledger described below.
 - The public sample endpoint never accepts arbitrary lead information. The workspace requires sign-in and organization membership. These controls do not establish production-grade security or privacy compliance.
-- Next: a database-backed event ledger and retry tests; one read-only CRM test integration; explicit human approval before external writes; a separately reviewed holdout dataset; and hosted latency/failure measurements. n8n templates in this repository are not an activated production workflow.
+- The optional ledger has been exercised in a PostgreSQL test; it is not evidence of production operation. A read-only HubSpot CLI and a separate n8n inventory were run on three fictional test-account deals. The new n8n-to-GTM bridge is unverified with live services until an end-to-end execution is observed. Next: explicit human approval before any external write, a separately reviewed holdout, and hosted latency/failure measurements.
 
 ## Resume wording grounded in the evidence
 
@@ -53,5 +64,4 @@ concurrent inserts. The raw input and owner name are not stored, although a
 fingerprint is not anonymous. See [operations](../workspace_db/OPERATIONS.md)
 for required migrations, grants, safeguards and limitations. It does not
 perform external actions, provide a queue, or establish exactly-once delivery.
-Real PostgreSQL and hosted verification are required before claiming that it
-has been deployed or measured.
+The [CI run](https://github.com/AmitaKashid/gtm-ops-agent/actions/runs/47211408928) used PostgreSQL 16 and passed 176 tests, including a test with 12 concurrent submissions that checks one first decision and 11 replays. This is a controlled synthetic test, not a production load test or hosted-deployment claim.

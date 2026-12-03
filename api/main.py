@@ -12,7 +12,7 @@ from workspace_security.identity import IdentitySettings
 from api.middleware.logging import RequestLoggingMiddleware
 from api.middleware.public_demo import PublicDemoMiddleware
 from api.middleware.hosted_workspace import HostedWorkspaceBoundary
-from api.routers import crm, leads, emails, meetings, competitors, hr_onboarding, workspace, demo_routing
+from api.routers import crm, leads, emails, meetings, competitors, hr_onboarding, workspace, demo_routing, n8n_review
 
 
 app = FastAPI(
@@ -47,6 +47,7 @@ app.include_router(competitors.router)
 app.include_router(hr_onboarding.router)
 app.include_router(workspace.router)
 app.include_router(demo_routing.router)
+app.include_router(n8n_review.router)
 
 _DASHBOARD_DIR = Path(__file__).resolve().parent.parent / "docs"
 _WORKSPACE_UI_DIR = Path(__file__).resolve().parent.parent / "workspace_ui"
