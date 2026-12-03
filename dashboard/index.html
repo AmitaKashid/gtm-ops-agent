@@ -565,6 +565,12 @@
   .sandbox-step strong { display:block; font-size:18px; color:var(--accent); overflow-wrap:anywhere; }
   .sandbox-step p { margin:8px 0 0; color:var(--text-muted); font-size:14px; }
   @media(max-width:768px) { .sandbox-fields,.sandbox-flow { grid-template-columns:1fr; } }
+  .example-result { margin:18px 0; padding:14px 16px; border:1px solid #c9ded0; border-radius:8px; background:#f4faf5; color:var(--text); }
+  .example-result summary { cursor:pointer; font-weight:650; }
+  .example-result p { margin:9px 0 0; color:var(--text-muted); font-size:14px; }
+  .example-actions { display:flex; flex-wrap:wrap; gap:10px; align-items:center; }
+  .example-actions .btn { margin:0; }
+  .example-actions .btn:disabled { opacity:.55; cursor:not-allowed; }
 </style>
 </head>
 <body>
@@ -733,25 +739,25 @@
         <div class="grid-2">
           <div>
             <div class="form-group">
-              <label>Company Name *</label>
-              <input type="text" id="lead-company" placeholder="e.g. BMW Munich">
+              <label for="lead-company">Company Name *</label>
+              <input type="text" id="lead-company" value="Example Analytics" placeholder="Fictional company name">
             </div>
             <div class="form-group">
-              <label>Contact Name</label>
-              <input type="text" id="lead-name" placeholder="e.g. Thomas Müller">
+              <label for="lead-name">Contact Name</label>
+              <input type="text" id="lead-name" value="Alex Example" placeholder="Fictional contact name">
             </div>
             <div class="form-group">
-              <label>Contact Email</label>
-              <input type="email" id="lead-email" placeholder="e.g. thomas@bmw.de">
+              <label for="lead-email">Contact Email</label>
+              <input type="email" id="lead-email" value="alex@example.com" placeholder="Fictional email address">
             </div>
           </div>
           <div>
             <div class="form-group">
-              <label>Message</label>
-              <textarea id="lead-message" placeholder="What did they say? What are they interested in?" style="min-height:130px;"></textarea>
+              <label for="lead-message">Message</label>
+              <textarea id="lead-message" placeholder="What did they say? What are they interested in?" style="min-height:130px;">Our sales team wants to understand our pipeline. Could we arrange a product demo?</textarea>
             </div>
             <div class="form-group">
-              <label>Source</label>
+              <label for="lead-source">Source</label>
               <select id="lead-source">
                 <option value="website">Website</option>
                 <option value="linkedin">LinkedIn</option>
@@ -761,7 +767,8 @@
             </div>
           </div>
         </div>
-        <button class="btn btn-primary" onclick="analyzeLead()">⚡ Analyze Lead</button>
+        <details class="example-result"><summary>View prepared example outcome</summary><p><strong>Lead example.</strong> A team requests a product demo. A possible next step is to review fit and arrange a discovery conversation.</p><p>This is a prewritten illustration for the default sample, not the result of your edits. No AI, CRM connection, or external action is used to show it.</p></details>
+        <div class="example-actions"><button class="btn btn-primary" type="button" onclick="analyzeLead()">Run live analysis</button><button class="btn btn-secondary" type="button" onclick="resetWorkflowExample('leads')">Reset sample</button></div><p class="form-note">Live analysis calls the configured model provider and may be unavailable.</p>
       </div>
       <div id="lead-result" aria-live="polite"></div>
     </div>
@@ -774,26 +781,27 @@
         <div class="grid-2">
           <div>
             <div class="form-group">
-              <label>Sender Email *</label>
-              <input type="email" id="email-sender" placeholder="e.g. thomas@bmw.de">
+              <label for="email-sender">Sender Email *</label>
+              <input type="email" id="email-sender" value="alex@example.com" placeholder="Fictional email address">
             </div>
             <div class="form-group">
-              <label>Sender Name</label>
-              <input type="text" id="email-sender-name" placeholder="e.g. Thomas Müller">
+              <label for="email-sender-name">Sender Name</label>
+              <input type="text" id="email-sender-name" value="Alex Example" placeholder="Fictional sender name">
             </div>
             <div class="form-group">
-              <label>Subject</label>
-              <input type="text" id="email-subject" placeholder="e.g. Partnership Inquiry">
+              <label for="email-subject">Subject</label>
+              <input type="text" id="email-subject" value="Question about your analytics platform" placeholder="Email subject">
             </div>
           </div>
           <div>
             <div class="form-group">
-              <label>Email Body *</label>
-              <textarea id="email-body" placeholder="Paste the email content here..." style="min-height:160px;"></textarea>
+              <label for="email-body">Email Body *</label>
+              <textarea id="email-body" placeholder="Paste fictional email content here..." style="min-height:160px;">Hello, our sales team is looking for a way to review our pipeline. Could we arrange a product demo?</textarea>
             </div>
           </div>
         </div>
-        <button class="btn btn-primary" onclick="triageEmail()">⚡ Triage Email</button>
+        <details class="example-result"><summary>View prepared example outcome</summary><p><strong>Email example.</strong> A demo request could be classified as sales and routed for a human to review a draft response.</p><p>This is a prewritten illustration for the default sample, not the result of your edits. No AI, CRM connection, or external action is used to show it.</p></details>
+        <div class="example-actions"><button class="btn btn-primary" type="button" onclick="triageEmail()">Run live triage</button><button class="btn btn-secondary" type="button" onclick="resetWorkflowExample('emails')">Reset sample</button></div><p class="form-note">Live triage calls the configured model provider; no reply is sent.</p>
       </div>
       <div id="email-result" aria-live="polite"></div>
     </div>
@@ -806,30 +814,31 @@
         <div class="grid-2">
           <div>
             <div class="form-group">
-              <label>Meeting Title</label>
-              <input type="text" id="meeting-title" placeholder="e.g. Q2 Planning Meeting">
+              <label for="meeting-title">Meeting Title</label>
+              <input type="text" id="meeting-title" value="Sales dashboard planning" placeholder="Fictional meeting title">
             </div>
             <div class="form-group">
-              <label>Meeting Date</label>
+              <label for="meeting-date">Meeting Date</label>
               <input type="text" id="meeting-date" placeholder="e.g. 2026-05-28">
             </div>
             <div class="form-group">
-              <label>Attendees</label>
-              <input type="text" id="meeting-attendees" placeholder="e.g. John, Sarah, Thomas">
+              <label for="meeting-attendees">Attendees</label>
+              <input type="text" id="meeting-attendees" value="Alex, Sam" placeholder="Fictional attendees">
             </div>
             <div class="form-group">
-              <label>Duration (minutes)</label>
-              <input type="number" id="meeting-duration" placeholder="e.g. 45">
+              <label for="meeting-duration">Duration (minutes)</label>
+              <input type="number" id="meeting-duration" value="15" placeholder="Duration in minutes">
             </div>
           </div>
           <div>
             <div class="form-group">
-              <label>Meeting Transcript *</label>
-              <textarea id="meeting-transcript" placeholder="Paste meeting notes or transcript here..." style="min-height:200px;"></textarea>
+              <label for="meeting-transcript">Meeting Transcript *</label>
+              <textarea id="meeting-transcript" placeholder="Paste a fictional transcript here..." style="min-height:200px;">Alex: We need a sales dashboard. Sam: I will prepare a draft design by Friday. Alex: I will provide sample sales data by Wednesday. We agreed to review the design next week.</textarea>
             </div>
           </div>
         </div>
-        <button class="btn btn-primary" onclick="analyzeMeeting()">⚡ Analyze Meeting</button>
+        <details class="example-result"><summary>View prepared example outcome</summary><p><strong>Meeting example.</strong> A possible summary is to prepare a dashboard design. Example action items: Sam drafts the design by Friday; Alex provides sample data by Wednesday.</p><p>This is a prewritten illustration for the default sample, not the result of your edits. No AI, CRM connection, or external action is used to show it.</p></details>
+        <div class="example-actions"><button class="btn btn-primary" type="button" onclick="analyzeMeeting()">Run live analysis</button><button class="btn btn-secondary" type="button" onclick="resetWorkflowExample('meetings')">Reset sample</button></div><p class="form-note">Live analysis calls the configured model provider and does not create external tasks.</p>
       </div>
       <div id="meeting-result" aria-live="polite"></div>
     </div>
@@ -840,11 +849,12 @@
         <div class="card-title">💼 CRM Hygiene Scan</div>
         <p style="color:var(--text-muted);font-size:13px;margin-bottom:20px;">Scan deals for stale, incomplete, or stuck entries. The agent will flag issues and recommend actions.</p>
         <div class="form-group">
-          <label>Scan Date</label>
+          <label for="crm-date">Scan Date</label>
           <input type="text" id="crm-date" placeholder="e.g. 2026-05-28">
         </div>
         <p style="color:var(--text-muted);font-size:12px;margin-bottom:16px;">This scan uses sample deals. No CRM account is connected.</p>
-        <button class="btn btn-primary" onclick="scanCRM()">⚡ Run CRM Scan</button>
+        <details class="example-result"><summary>View prepared example outcome</summary><p><strong>CRM example.</strong> Three fictional deals: one has no recent contact and is stuck in a stage, one has a missing phone, and one is healthy. The rule-based scan can evaluate them without an AI model.</p><p>This is a prewritten illustration for the default sample, not the result of your edits. No AI, CRM connection, or external action is used to show it.</p></details>
+        <div class="example-actions"><button class="btn btn-primary" type="button" onclick="scanCRM()">Run sample scan</button><button class="btn btn-secondary" type="button" onclick="resetWorkflowExample('crm')">Reset sample</button></div>
       </div>
       <div id="crm-result" aria-live="polite"></div>
     </div>
@@ -853,13 +863,14 @@
     <div class="page" id="page-competitors">
       <div class="card">
         <div class="card-title">🔍 Competitor Intelligence Scan</div>
-        <p style="color:var(--text-muted);font-size:13px;margin-bottom:20px;">This workflow is unavailable in the public demo. It may be available in a separately configured local environment.</p>
+        <p style="color:var(--text-muted);font-size:13px;margin-bottom:20px;">Live website scanning is unavailable in the public demo. Explore the fictional prepared example below.</p>
         <div class="form-group">
-          <label>Report Date</label>
+          <label for="comp-date">Report Date</label>
           <input type="text" id="comp-date" placeholder="e.g. 2026-05-28">
         </div>
         <p style="color:var(--text-muted);font-size:12px;margin-bottom:16px;">The public demo does not run website scans.</p>
-        <button class="btn btn-primary" onclick="scanCompetitors()">⚡ Run Competitor Scan</button>
+        <details class="example-result"><summary>View prepared example outcome</summary><p><strong>Competitor example.</strong> Fictional before: dashboards only. Fictional after: dashboards plus CSV export. A reviewer could assess whether this change matters. No website is scanned here.</p><p>This is a prewritten illustration for the default sample, not the result of your edits. No AI, CRM connection, or external action is used to show it.</p></details>
+        <div class="example-actions"><button id="competitor-live" class="btn btn-primary" type="button" onclick="scanCompetitors()">Run live scan</button><button class="btn btn-secondary" type="button" onclick="resetWorkflowExample('competitors')">Reset sample</button></div><p class="form-note">Live scanning is disabled on the hosted public demo.</p>
       </div>
       <div id="comp-result"></div>
     </div>
@@ -870,13 +881,14 @@
         <div class="card-title">👤 HR Onboarding Request</div>
         <p style="color:var(--text-muted);font-size:13px;margin-bottom:20px;">This workflow is unavailable in the public demo. Do not enter personal information.</p>
         <div class="form-group">
-          <label>Onboarding Request *</label>
-          <textarea id="hr-request" placeholder="e.g. Onboard Sarah Chen as Product Designer starting Monday June 2nd, email: sarah@datasync.de, manager: Thomas Müller, Berlin office" style="min-height:100px;"></textarea>
+          <label for="hr-request">Onboarding Request *</label>
+          <textarea id="hr-request" placeholder="Describe a fictional onboarding request" style="min-height:100px;">Onboard a fictional product designer in Berlin next Monday. Prepare an access plan for email, calendar and design tools.</textarea>
         </div>
         <div style="background:var(--accent-dim);border:1px solid rgba(0,151,117,0.2);border-radius:8px;padding:12px 16px;margin-bottom:16px;font-size:12px;color:var(--accent);">
           Provisioning is disabled until authenticated approval is implemented.
         </div>
-        <button class="btn btn-primary" onclick="submitHROnboarding()">⚡ Submit Onboarding Request</button>
+        <details class="example-result"><summary>View prepared example outcome</summary><p><strong>Onboarding example.</strong> A fictional access plan might list email, calendar and a design tool for human review. No accounts are created and no approval request is sent.</p><p>This is a prewritten illustration for the default sample, not the result of your edits. No AI, CRM connection, or external action is used to show it.</p></details>
+        <div class="example-actions"><button id="hr-live" class="btn btn-primary" type="button" onclick="submitHROnboarding()">Run live planning</button><button class="btn btn-secondary" type="button" onclick="resetWorkflowExample('hr')">Reset sample</button></div><p class="form-note">Live onboarding is disabled on the hosted public demo.</p>
       </div>
       <div id="hr-result"></div>
     </div>
@@ -1081,6 +1093,35 @@ function scoreColor(score) {
   return 'badge-low';
 }
 
+const WORKFLOW_EXAMPLES = {
+  leads: {'lead-company':'Example Analytics', 'lead-name':'Alex Example', 'lead-email':'alex@example.com', 'lead-message':'Our sales team wants to understand our pipeline. Could we arrange a product demo?', 'lead-source':'website'},
+  emails: {'email-sender':'alex@example.com', 'email-sender-name':'Alex Example', 'email-subject':'Question about your analytics platform', 'email-body':'Hello, our sales team is looking for a way to review our pipeline. Could we arrange a product demo?'},
+  meetings: {'meeting-title':'Sales dashboard planning', 'meeting-attendees':'Alex, Sam', 'meeting-duration':'15', 'meeting-transcript':'Alex: We need a sales dashboard. Sam: I will prepare a draft design by Friday. Alex: I will provide sample sales data by Wednesday. We agreed to review the design next week.'},
+  hr: {'hr-request':'Onboard a fictional product designer in Berlin next Monday. Prepare an access plan for email, calendar and design tools.'}
+};
+
+function resetWorkflowExample(page) {
+  const fields = WORKFLOW_EXAMPLES[page] || {};
+  Object.entries(fields).forEach(([id, value]) => { document.getElementById(id).value = value; });
+  const today = new Date().toISOString().slice(0, 10);
+  const dateField = {meetings:'meeting-date', crm:'crm-date', competitors:'comp-date'}[page];
+  if (dateField) document.getElementById(dateField).value = today;
+  const resultId = {leads:'lead-result', emails:'email-result', meetings:'meeting-result', crm:'crm-result', competitors:'comp-result', hr:'hr-result'}[page];
+  if (resultId) document.getElementById(resultId).replaceChildren();
+}
+
+function sampleDealsForDate(scanDate) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(scanDate)) throw new Error('Enter a valid scan date in YYYY-MM-DD format.');
+  const reference = new Date(scanDate + 'T00:00:00Z');
+  if (!Number.isFinite(reference.getTime()) || reference.toISOString().slice(0,10) !== scanDate || reference.getTime() < Date.parse('0001-01-22T00:00:00Z')) throw new Error('Enter a valid scan date in YYYY-MM-DD format.');
+  const daysBefore = n => new Date(reference.getTime() - n * 86400000).toISOString().slice(0,10);
+  return [
+    {deal_id:'EX-001',deal_name:'Dashboard pilot',company:'Example A',owner:'Alex',stage:'Proposal',deal_value:5000,contact_email:'alex@example.com',contact_phone:'+49 000 000',last_contact_date:daysBefore(21),stage_changed_date:daysBefore(21)},
+    {deal_id:'EX-002',deal_name:'Reporting project',company:'Example B',owner:'Sam',stage:'Discovery',deal_value:8000,contact_email:'sam@example.com',contact_phone:null,last_contact_date:daysBefore(2),stage_changed_date:daysBefore(3)},
+    {deal_id:'EX-003',deal_name:'Analytics review',company:'Example C',owner:'Lee',stage:'Discovery',deal_value:3000,contact_email:'lee@example.com',contact_phone:'+49 000 001',last_contact_date:daysBefore(2),stage_changed_date:daysBefore(3)}
+  ];
+}
+
 async function analyzeLead() {
   const company = document.getElementById('lead-company').value.trim();
   if (!company) return alert('Company name is required');
@@ -1107,7 +1148,7 @@ async function analyzeLead() {
         <div class="result-grid">
           <div class="result-item"><div class="result-label">Industry</div><div class="result-value">${d.industry || '—'}</div></div>
           <div class="result-item"><div class="result-label">Company Size</div><div class="result-value">${d.company_size || '—'}</div></div>
-          <div class="result-item"><div class="result-label">Qualified</div><div class="result-value">${d.is_qualified ? '✅ Yes' : '❌ No'}</div></div>
+          <div class="result-item"><div class="result-label">Qualified</div><div class="result-value">${d.is_qualified === true ? 'Yes' : d.is_qualified === false ? 'No' : 'Unknown'}</div></div>
           <div class="result-item"><div class="result-label">Request ID</div><div class="result-value" style="font-family:'DM Mono',monospace;font-size:12px;">${d.request_id}</div></div>
         </div>
         <hr class="divider">
@@ -1212,11 +1253,7 @@ async function scanCRM() {
       method: 'POST',
       headers: {'Content-Type': 'application/json'},
       body: JSON.stringify({
-        deals: [
-          {deal_id:'D001',deal_name:'BMW Analytics Deal',company:'BMW',owner:'Thomas',stage:'Proposal',deal_value:50000,last_contact_date:'2026-04-01',stage_changed_date:'2026-04-01'},
-          {deal_id:'D002',deal_name:'Siemens Integration',company:'Siemens',owner:'Sarah',stage:'Negotiation',deal_value:120000,last_contact_date:'2026-03-15',stage_changed_date:'2026-03-10'},
-          {deal_id:'D003',deal_name:'Bosch Platform Deal',company:'Bosch',owner:'Klaus',stage:'Discovery',deal_value:75000,last_contact_date:'2026-05-01',stage_changed_date:'2026-04-20'}
-        ],
+        deals: sampleDealsForDate(today),
         scan_date: today
       })
     });
@@ -1327,6 +1364,12 @@ document.addEventListener('DOMContentLoaded', () => {
   document.getElementById('crm-date').value = today;
   document.getElementById('comp-date').value = today;
   document.getElementById('meeting-date').value = today;
+  // These routes are blocked by the hosted public service. Retain the local
+  // controls for separately configured development environments.
+  if (location.hostname.endsWith('.onrender.com') || location.hostname.endsWith('.github.io')) {
+    document.getElementById('competitor-live').disabled = true;
+    document.getElementById('hr-live').disabled = true;
+  }
 });
 </script>
 </body>

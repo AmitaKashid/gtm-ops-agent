@@ -27,6 +27,8 @@ The routing policy makes a proposal; it does not persist event IDs across reques
 
 ## Try the demo
 
+Lead, email and meeting pages open with editable fictional inputs. Each workflow has a prepared example outcome labeled as an illustration; viewing it makes no AI or external call and does not reflect edits. Live AI analysis requires a working configured provider. The CRM sample scan uses the rule-based API. Live competitor scanning and onboarding are unavailable in the hosted public demo.
+
 Use fictional information only. Review generated output before relying on it. The free service may take a minute to wake after inactivity, and usage may be limited.
 
 | Workflow | Demo behavior |
