@@ -644,6 +644,7 @@
       <section class="workspace-section" aria-labelledby="tasks-title">
         <div class="section-heading"><div><h2 id="tasks-title">What would you like to do?</h2><p>Choose a workflow to get started.</p></div><span class="health-pill">Service <strong id="healthStatus">—</strong></span></div>
         <div class="task-grid">
+          <button class="task-card" type="button" onclick="showPage('crm-review')"><span class="task-icon">▤</span><strong>Try CRM field review</strong><span>Review fictional connector data and see what needs verification.</span><small>NO SIGN-IN · FICTIONAL</small></button>
           <button class="task-card" type="button" onclick="showPage('routing')"><span class="task-icon">↗</span><strong>Try inbound routing</strong><span>See how fictional leads are routed and why.</span><small>NO SIGN-IN</small></button>
           <button class="task-card" type="button" onclick="showPage('leads')"><span class="task-icon">↗</span><strong>Analyze a lead</strong><span>Assess interest and draft a reply.</span><small>LEAD INTELLIGENCE</small></button>
           <button class="task-card" type="button" onclick="showPage('emails')"><span class="task-icon">✉</span><strong>Triage an email</strong><span>Classify an email and prepare a response.</span><small>EMAIL TRIAGE</small></button>
@@ -652,6 +653,24 @@
         </div>
       </section>
       <div class="availability-note"><strong>More workflows</strong><span>Competitor monitoring and HR onboarding are unavailable in the public demo.</span></div>
+    </div>
+
+    <!-- Fixed fictional connector-shaped records; no HubSpot access. -->
+    <div class="page" id="page-crm-review">
+      <div class="card">
+        <div class="card-title">CRM field review · Interactive example</div>
+        <p class="form-note">Explore the review rule using three fictional deals. This public example does not connect to HubSpot or change CRM records.</p>
+        <button class="btn btn-primary" type="button" onclick="runCrmReviewDemo()">Run example</button>
+      </div>
+      <div class="card" id="crm-review-output" hidden aria-live="polite">
+        <div class="card-title">Review summary</div>
+        <p><strong>Deals reviewed: </strong><span id="crm-review-total"></span></p>
+        <p><strong>Deals needing verification: </strong><span id="crm-review-candidates"></span></p>
+        <p><strong>Owner unreturned or empty: </strong><span id="crm-review-owner"></span></p>
+        <p><strong>Amount unreturned or empty: </strong><span id="crm-review-amount"></span></p>
+        <p class="form-note">Unreturned fields require verification and are not confirmed defects. Contact dates, time in stage, email and phone are not evaluated. No action was taken.</p>
+      </div>
+      <p id="crm-review-error" role="status" aria-live="polite"></p>
     </div>
 
     <!-- Fixed examples use the same policy as the authenticated workspace. -->
@@ -839,8 +858,10 @@ function setApiUrl() {
 }
 
 let routingDemoVersion = 0;
+let crmReviewDemoVersion = 0;
 function showPage(page) {
   routingDemoVersion++;
+  crmReviewDemoVersion++;
   document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
   document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
   document.getElementById('page-' + page).classList.add('active');
@@ -854,6 +875,7 @@ function showPage(page) {
   const titles = {
     dashboard: ['Dashboard', 'Choose a task and work with sample data'],
     routing: ['Inbound routing', 'Try an explainable example with fictional data'],
+    'crm-review': ['CRM field review', 'Explore a fictional read-only review'],
     leads: ['Lead Intelligence', 'Assess interest and draft an email for review'],
     emails: ['Email Triage', 'Classify an email and prepare a reply'],
     meetings: ['Meeting Intelligence', 'Summarize a transcript and identify action items'],
@@ -890,6 +912,29 @@ async function runRoutingDemo() {
     document.getElementById('routing-reason').textContent = data.result.reason.replaceAll('_', ' ');
     error.textContent = ''; result.hidden = false;
   } catch (e) { if (version === routingDemoVersion && document.getElementById('routing-scenario').value === scenario) error.textContent = 'Could not load the example. The service may be starting; please try again.'; }
+}
+
+async function runCrmReviewDemo() {
+  const version = ++crmReviewDemoVersion;
+  const result = document.getElementById('crm-review-output');
+  const error = document.getElementById('crm-review-error');
+  result.hidden = true;
+  error.textContent = 'Running example…';
+  try {
+    if (!API_URL) throw new Error('API not configured');
+    const response = await fetch(API_URL + '/demo/crm-review');
+    if (!response.ok) throw new Error('API unavailable');
+    const data = await response.json();
+    if (version !== crmReviewDemoVersion) return;
+    document.getElementById('crm-review-total').textContent = data.result.deals_read;
+    document.getElementById('crm-review-candidates').textContent = data.result.review_candidates;
+    document.getElementById('crm-review-owner').textContent = data.result.owner_unreturned_or_empty;
+    document.getElementById('crm-review-amount').textContent = data.result.amount_unreturned_or_empty;
+    error.textContent = '';
+    result.hidden = false;
+  } catch (e) {
+    if (version === crmReviewDemoVersion) error.textContent = 'Could not load the example. The service may be starting; please try again.';
+  }
 }
 
 async function checkHealth() {

@@ -1,0 +1,28 @@
+const vm = require('node:vm'), fs = require('node:fs'), assert = require('node:assert/strict');
+const html = fs.readFileSync('docs/index.html', 'utf8');
+const script = html.split('<script>').at(-1).split('</script>')[0];
+const els = {};
+const el = id => els[id] ||= {value:'', textContent:'', innerHTML:'', hidden:false, style:{}, classList:{add(){},remove(){}}};
+const document = {getElementById:el, querySelectorAll:()=>[], addEventListener(){}};
+const pending = [];
+const fetch = url => new Promise(resolve => pending.push({url, resolve}));
+const c = vm.createContext({document, window:{GTM_API_URL:'https://demo.example/'}, location:{hostname:'pages.example',origin:'https://pages.example'}, fetch, Date, console});
+vm.runInContext(script, c);
+const response = result => ({ok:true,json:async()=>({result})});
+(async()=>{
+  const first=c.runCrmReviewDemo();
+  assert.equal(pending[0].url,'https://demo.example/demo/crm-review');
+  pending[0].resolve(response({deals_read:3,review_candidates:1,owner_unreturned_or_empty:0,amount_unreturned_or_empty:1}));
+  await first;
+  assert.equal(el('crm-review-total').textContent,3);
+  assert.equal(el('crm-review-candidates').textContent,1);
+  assert.equal(el('crm-review-output').hidden,false);
+  const stale=c.runCrmReviewDemo();
+  c.showPage('dashboard');
+  pending[1].resolve(response({deals_read:999,review_candidates:0,owner_unreturned_or_empty:0,amount_unreturned_or_empty:0}));
+  await stale;
+  assert.equal(el('crm-review-total').textContent,3);
+  const fail=c.runCrmReviewDemo(); pending[2].resolve({ok:false}); await fail;
+  assert.match(el('crm-review-error').textContent,/service may be starting/);
+  console.log('Public CRM review output, stale-response protection and failure checks passed');
+})().catch(err=>{console.error(err);process.exit(1)});

@@ -25,3 +25,22 @@ async def demo_routing(scenario: str):
     event = {'event_id': scenario, 'occurred_at': now, **{k: v for k, v in example.items() if k != 'title'}}
     result = preview(PreviewRequest(as_of=now, events=[event]))
     return JSONResponse({'title': example['title'], 'facts': {k: v for k, v in event.items() if k not in {'event_id', 'occurred_at'}}, 'result': result['results'][0], 'policy_version': result['policy_version'], 'note': 'Fictional example. No action was taken.'}, headers={'Cache-Control': 'no-store'})
+
+
+@router.get('/crm-review')
+async def demo_crm_review():
+    """Run the real review rule on a fixed fictional connector-shaped batch."""
+    from integrations.hubspot.client import DealBatch
+    from integrations.hubspot.crm_review import summarize_review
+
+    example = DealBatch(records=[
+        {'hubspot_owner_id': 'example-owner-a', 'amount': '5000'},
+        {'hubspot_owner_id': 'example-owner-b', 'amount': '12000'},
+        {'hubspot_owner_id': 'example-owner-c', 'amount': None},
+    ], pages=1, truncated=False)
+    return JSONResponse({
+        'mode': 'fictional_example',
+        'result': summarize_review(example),
+        'note': ('Fictional records; no HubSpot account was accessed and no CRM '
+                 'change or notification was made.'),
+    }, headers={'Cache-Control': 'no-store'})
