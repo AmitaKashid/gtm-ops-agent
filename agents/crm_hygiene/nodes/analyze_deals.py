@@ -23,7 +23,7 @@ MISSING VALUE — no deal value entered
 
 import logging
 from datetime import datetime, date
-from typing import List, Dict
+from typing import List, Dict, Optional
 from agents.crm_hygiene.state import CRMState
 
 logger = logging.getLogger(__name__)
@@ -43,43 +43,44 @@ REQUIRED_FIELDS = [
 
 def calculate_days_inactive(
     last_contact_date: str, reference_date: date
-) -> int:
+) -> Optional[int]:
     """
     Calculates how many days since last contact.
-    Returns 999 if the date is invalid or missing.
+    Returns None if the date is missing, invalid, or in the future.
     """
     if not last_contact_date:
-        return 999  # treat missing date as very stale
+        return None
 
     try:
         last_contact = datetime.strptime(
             last_contact_date, "%Y-%m-%d"
         ).date()
+        if last_contact.strftime("%Y-%m-%d") != last_contact_date or last_contact > reference_date:
+            return None
         return (reference_date - last_contact).days
-    except ValueError:
-        logger.warning(
-            f"Invalid date format: {last_contact_date}"
-        )
-        return 999
+    except (ValueError, TypeError):
+        return None
 
 
 def calculate_days_in_stage(
     stage_changed_date: str, reference_date: date
-) -> int:
+) -> Optional[int]:
     """
     Calculates how many days deal has been
     in current stage.
     """
     if not stage_changed_date:
-        return 0
+        return None
 
     try:
         stage_date = datetime.strptime(
             stage_changed_date, "%Y-%m-%d"
         ).date()
+        if stage_date.strftime("%Y-%m-%d") != stage_changed_date or stage_date > reference_date:
+            return None
         return (reference_date - stage_date).days
-    except ValueError:
-        return 0
+    except (ValueError, TypeError):
+        return None
 
 
 def check_missing_fields(deal: Dict) -> List[str]:
@@ -91,7 +92,7 @@ def check_missing_fields(deal: Dict) -> List[str]:
     missing = []
     for field in REQUIRED_FIELDS:
         value = deal.get(field)
-        if not value or str(value).strip() == "":
+        if value is None or (isinstance(value, str) and not value.strip()):
             missing.append(field)
     return missing
 
@@ -152,7 +153,7 @@ def analyze_deals(state: CRMState) -> CRMState:
             deal.get("last_contact_date"), reference_date
         )
 
-        if days_inactive >= STALE_DAYS_THRESHOLD:
+        if days_inactive is not None and days_inactive >= STALE_DAYS_THRESHOLD:
             stale_deals.append({
                 **deal,
                 "days_inactive": days_inactive,
@@ -168,12 +169,19 @@ def analyze_deals(state: CRMState) -> CRMState:
 
         # Check 2 — Incomplete deal
         missing_fields = check_missing_fields(deal)
+        if days_inactive is None:
+            missing_fields.append("last_contact_date")
+        days_in_stage = calculate_days_in_stage(
+            deal.get("stage_changed_date"), reference_date
+        )
+        if days_in_stage is None:
+            missing_fields.append("stage_changed_date")
         if missing_fields:
             incomplete_deals.append({
                 **deal,
                 "missing_fields": missing_fields,
                 "alert_reason": (
-                    f"Missing: {', '.join(missing_fields)}"
+                    f"Missing or invalid: {', '.join(missing_fields)}"
                 )
             })
             problems_found = True
@@ -183,11 +191,7 @@ def analyze_deals(state: CRMState) -> CRMState:
             )
 
         # Check 3 — Stuck deal
-        days_in_stage = calculate_days_in_stage(
-            deal.get("stage_changed_date"), reference_date
-        )
-
-        if days_in_stage >= STUCK_DAYS_THRESHOLD:
+        if days_in_stage is not None and days_in_stage >= STUCK_DAYS_THRESHOLD:
             stuck_deals.append({
                 **deal,
                 "days_in_stage": days_in_stage,

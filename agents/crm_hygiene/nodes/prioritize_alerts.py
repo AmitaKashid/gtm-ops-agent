@@ -90,7 +90,7 @@ def format_slack_alert(
         return (
             f"{emoji} *{deal.get('deal_name')}* "
             f"({deal.get('company', 'Unknown')}) — "
-            f"Missing: *{', '.join(missing)}*"
+            f"Missing or invalid: *{', '.join(missing)}*"
         )
 
     if alert_type == "stuck":
@@ -195,7 +195,7 @@ def prioritize_alerts(state: CRMState) -> CRMState:
             "days_inactive": None,
             "missing_fields": missing,
             "recommended_action": (
-                f"Add missing information: "
+                f"Add or correct information: "
                 f"{', '.join(missing)}"
             ),
             "slack_message": slack_message

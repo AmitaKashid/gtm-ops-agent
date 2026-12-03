@@ -1,0 +1,556 @@
+{
+  "dataset": {
+    "path": "crm_rules_v1.json",
+    "sha256": "40657e2e98542b4e6fe26cf920348376e63e5fa57d527b5d7e0ae02ed577c503",
+    "cases": 32,
+    "source": "assistant-authored synthetic examples; not human-reviewed"
+  },
+  "run": {
+    "generated_at_utc": "2026-12-03T13:03:07.937935+00:00",
+    "git_head": "8a512222f40b294b383a1879702a7e20baaeb80f",
+    "python": "3.13.5",
+    "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+    "logical_cpus": 9,
+    "langgraph_version": "1.2.1",
+    "graph_source_sha256": {
+      "agents/crm_hygiene/graph.py": "19110dc4e61180746b5d8fac22da0fa565c7a0aa4047823bc13a41ea59ef9c8a",
+      "agents/crm_hygiene/nodes/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "agents/crm_hygiene/nodes/analyze_deals.py": "3b4a277f1fc5ce69472c89c1be928e9de786c963ef340293da4ded97ab5cdf96",
+      "agents/crm_hygiene/nodes/fetch_deals.py": "168839761888a94aaf36749d45533d91ed65fe6944eb8087dc1657832cdf9452",
+      "agents/crm_hygiene/nodes/prepare_alerts.py": "de11287e93fa8c3e0856921cf3c9ddb1b3643402fab350d07ad1c02bd0367ea7",
+      "agents/crm_hygiene/nodes/prioritize_alerts.py": "f2c1a5e9f45be2ce7844b29705e0527eb28373d29c0a9eb071c28a4ed758a38e"
+    },
+    "graph_invocations": 640,
+    "repeats_per_case": 20,
+    "warmups": 3,
+    "latency_scope": "in-process graph invocation; excludes API, database, network and model providers"
+  },
+  "agent": {
+    "by_issue": {
+      "stale": {
+        "tp": 8,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "incomplete": {
+        "tp": 17,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "stuck": {
+        "tp": 7,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      }
+    },
+    "micro": {
+      "tp": 32,
+      "fp": 0,
+      "fn": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    },
+    "exact_match": {
+      "correct": 32,
+      "total": 32
+    }
+  },
+  "stale_only_baseline": {
+    "by_issue": {
+      "stale": {
+        "tp": 8,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "incomplete": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 17,
+        "precision": null,
+        "recall": 0.0,
+        "f1": 0.0
+      },
+      "stuck": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 7,
+        "precision": null,
+        "recall": 0.0,
+        "f1": 0.0
+      }
+    },
+    "micro": {
+      "tp": 8,
+      "fp": 0,
+      "fn": 24,
+      "precision": 1.0,
+      "recall": 0.25,
+      "f1": 0.4
+    },
+    "exact_match": {
+      "correct": 10,
+      "total": 32
+    }
+  },
+  "latency_ms": {
+    "p50": 0.732738,
+    "p95_nearest_rank": 0.889183
+  },
+  "graph_errors": 0,
+  "non_deterministic_cases": 0,
+  "unknown_contact_date_cases": 3,
+  "unsupported_stale_age_cases": 0,
+  "cases": [
+    {
+      "id": "healthy_01",
+      "expected": [],
+      "actual": [],
+      "matched": true,
+      "errors": [],
+      "repeat_consistent": true,
+      "unknown_last_contact": false,
+      "unsupported_stale_age": false
+    },
+    {
+      "id": "stale_6_days",
+      "expected": [],
+      "actual": [],
+      "matched": true,
+      "errors": [],
+      "repeat_consistent": true,
+      "unknown_last_contact": false,
+      "unsupported_stale_age": false
+    },
+    {
+      "id": "stale_7_days",
+      "expected": [
+        "stale"
+      ],
+      "actual": [
+        "stale"
+      ],
+      "matched": true,
+      "errors": [],
+      "repeat_consistent": true,
+      "unknown_last_contact": false,
+      "unsupported_stale_age": false
+    },
+    {
+      "id": "stale_8_days",
+      "expected": [
+        "stale"
+      ],
+      "actual": [
+        "stale"
+      ],
+      "matched": true,
+      "errors": [],
+      "repeat_consistent": true,
+      "unknown_last_contact": false,
+      "unsupported_stale_age": false
+    },
+    {
+      "id": "stale_13_days",
+      "expected": [
+        "stale"
+      ],
+      "actual": [
+        "stale"
+      ],
+      "matched": true,
+      "errors": [],
+      "repeat_consistent": true,
+      "unknown_last_contact": false,
+      "unsupported_stale_age": false
+    },
+    {
+      "id": "stale_14_days",
+      "expected": [
+        "stale"
+      ],
+      "actual": [
+        "stale"
+      ],
+      "matched": true,
+      "errors": [],
+      "repeat_consistent": true,
+      "unknown_last_contact": false,
+      "unsupported_stale_age": false
+    },
+    {
+      "id": "stale_21_days",
+      "expected": [
+        "stale"
+      ],
+      "actual": [
+        "stale"
+      ],
+      "matched": true,
+      "errors": [],
+      "repeat_consistent": true,
+      "unknown_last_contact": false,
+      "unsupported_stale_age": false
+    },
+    {
+      "id": "stuck_13_days",
+      "expected": [],
+      "actual": [],
+      "matched": true,
+      "errors": [],
+      "repeat_consistent": true,
+      "unknown_last_contact": false,
+      "unsupported_stale_age": false
+    },
+    {
+      "id": "stuck_14_days",
+      "expected": [
+        "stuck"
+      ],
+      "actual": [
+        "stuck"
+      ],
+      "matched": true,
+      "errors": [],
+      "repeat_consistent": true,
+      "unknown_last_contact": false,
+      "unsupported_stale_age": false
+    },
+    {
+      "id": "stuck_15_days",
+      "expected": [
+        "stuck"
+      ],
+      "actual": [
+        "stuck"
+      ],
+      "matched": true,
+      "errors": [],
+      "repeat_consistent": true,
+      "unknown_last_contact": false,
+      "unsupported_stale_age": false
+    },
+    {
+      "id": "stuck_21_days",
+      "expected": [
+        "stuck"
+      ],
+      "actual": [
+        "stuck"
+      ],
+      "matched": true,
+      "errors": [],
+      "repeat_consistent": true,
+      "unknown_last_contact": false,
+      "unsupported_stale_age": false
+    },
+    {
+      "id": "stuck_30_days",
+      "expected": [
+        "stuck"
+      ],
+      "actual": [
+        "stuck"
+      ],
+      "matched": true,
+      "errors": [],
+      "repeat_consistent": true,
+      "unknown_last_contact": false,
+      "unsupported_stale_age": false
+    },
+    {
+      "id": "missing_email",
+      "expected": [
+        "incomplete"
+      ],
+      "actual": [
+        "incomplete"
+      ],
+      "matched": true,
+      "errors": [],
+      "repeat_consistent": true,
+      "unknown_last_contact": false,
+      "unsupported_stale_age": false
+    },
+    {
+      "id": "missing_phone",
+      "expected": [
+        "incomplete"
+      ],
+      "actual": [
+        "incomplete"
+      ],
+      "matched": true,
+      "errors": [],
+      "repeat_consistent": true,
+      "unknown_last_contact": false,
+      "unsupported_stale_age": false
+    },
+    {
+      "id": "missing_owner",
+      "expected": [
+        "incomplete"
+      ],
+      "actual": [
+        "incomplete"
+      ],
+      "matched": true,
+      "errors": [],
+      "repeat_consistent": true,
+      "unknown_last_contact": false,
+      "unsupported_stale_age": false
+    },
+    {
+      "id": "missing_value",
+      "expected": [
+        "incomplete"
+      ],
+      "actual": [
+        "incomplete"
+      ],
+      "matched": true,
+      "errors": [],
+      "repeat_consistent": true,
+      "unknown_last_contact": false,
+      "unsupported_stale_age": false
+    },
+    {
+      "id": "blank_email",
+      "expected": [
+        "incomplete"
+      ],
+      "actual": [
+        "incomplete"
+      ],
+      "matched": true,
+      "errors": [],
+      "repeat_consistent": true,
+      "unknown_last_contact": false,
+      "unsupported_stale_age": false
+    },
+    {
+      "id": "blank_phone",
+      "expected": [
+        "incomplete"
+      ],
+      "actual": [
+        "incomplete"
+      ],
+      "matched": true,
+      "errors": [],
+      "repeat_consistent": true,
+      "unknown_last_contact": false,
+      "unsupported_stale_age": false
+    },
+    {
+      "id": "blank_owner",
+      "expected": [
+        "incomplete"
+      ],
+      "actual": [
+        "incomplete"
+      ],
+      "matched": true,
+      "errors": [],
+      "repeat_consistent": true,
+      "unknown_last_contact": false,
+      "unsupported_stale_age": false
+    },
+    {
+      "id": "zero_value_is_present",
+      "expected": [],
+      "actual": [],
+      "matched": true,
+      "errors": [],
+      "repeat_consistent": true,
+      "unknown_last_contact": false,
+      "unsupported_stale_age": false
+    },
+    {
+      "id": "two_missing_fields",
+      "expected": [
+        "incomplete"
+      ],
+      "actual": [
+        "incomplete"
+      ],
+      "matched": true,
+      "errors": [],
+      "repeat_consistent": true,
+      "unknown_last_contact": false,
+      "unsupported_stale_age": false
+    },
+    {
+      "id": "stale_and_stuck",
+      "expected": [
+        "stale",
+        "stuck"
+      ],
+      "actual": [
+        "stale",
+        "stuck"
+      ],
+      "matched": true,
+      "errors": [],
+      "repeat_consistent": true,
+      "unknown_last_contact": false,
+      "unsupported_stale_age": false
+    },
+    {
+      "id": "stale_and_incomplete",
+      "expected": [
+        "incomplete",
+        "stale"
+      ],
+      "actual": [
+        "incomplete",
+        "stale"
+      ],
+      "matched": true,
+      "errors": [],
+      "repeat_consistent": true,
+      "unknown_last_contact": false,
+      "unsupported_stale_age": false
+    },
+    {
+      "id": "stuck_and_incomplete",
+      "expected": [
+        "incomplete",
+        "stuck"
+      ],
+      "actual": [
+        "incomplete",
+        "stuck"
+      ],
+      "matched": true,
+      "errors": [],
+      "repeat_consistent": true,
+      "unknown_last_contact": false,
+      "unsupported_stale_age": false
+    },
+    {
+      "id": "all_three",
+      "expected": [
+        "incomplete",
+        "stale",
+        "stuck"
+      ],
+      "actual": [
+        "incomplete",
+        "stale",
+        "stuck"
+      ],
+      "matched": true,
+      "errors": [],
+      "repeat_consistent": true,
+      "unknown_last_contact": false,
+      "unsupported_stale_age": false
+    },
+    {
+      "id": "missing_last_contact",
+      "expected": [
+        "incomplete"
+      ],
+      "actual": [
+        "incomplete"
+      ],
+      "matched": true,
+      "errors": [],
+      "repeat_consistent": true,
+      "unknown_last_contact": true,
+      "unsupported_stale_age": false
+    },
+    {
+      "id": "invalid_last_contact",
+      "expected": [
+        "incomplete"
+      ],
+      "actual": [
+        "incomplete"
+      ],
+      "matched": true,
+      "errors": [],
+      "repeat_consistent": true,
+      "unknown_last_contact": true,
+      "unsupported_stale_age": false
+    },
+    {
+      "id": "future_last_contact",
+      "expected": [
+        "incomplete"
+      ],
+      "actual": [
+        "incomplete"
+      ],
+      "matched": true,
+      "errors": [],
+      "repeat_consistent": true,
+      "unknown_last_contact": true,
+      "unsupported_stale_age": false
+    },
+    {
+      "id": "missing_stage_date",
+      "expected": [
+        "incomplete"
+      ],
+      "actual": [
+        "incomplete"
+      ],
+      "matched": true,
+      "errors": [],
+      "repeat_consistent": true,
+      "unknown_last_contact": false,
+      "unsupported_stale_age": false
+    },
+    {
+      "id": "invalid_stage_date",
+      "expected": [
+        "incomplete"
+      ],
+      "actual": [
+        "incomplete"
+      ],
+      "matched": true,
+      "errors": [],
+      "repeat_consistent": true,
+      "unknown_last_contact": false,
+      "unsupported_stale_age": false
+    },
+    {
+      "id": "future_stage_date",
+      "expected": [
+        "incomplete"
+      ],
+      "actual": [
+        "incomplete"
+      ],
+      "matched": true,
+      "errors": [],
+      "repeat_consistent": true,
+      "unknown_last_contact": false,
+      "unsupported_stale_age": false
+    },
+    {
+      "id": "healthy_today",
+      "expected": [],
+      "actual": [],
+      "matched": true,
+      "errors": [],
+      "repeat_consistent": true,
+      "unknown_last_contact": false,
+      "unsupported_stale_age": false
+    }
+  ]
+}

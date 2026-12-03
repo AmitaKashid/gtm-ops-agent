@@ -222,3 +222,6 @@ __marimo__/
 
 # Local database backups
 backups/
+
+# Local benchmark output (the published before/after reports remain tracked)
+evaluation/results/crm-local.json

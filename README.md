@@ -48,7 +48,7 @@ Open `http://127.0.0.1:8010/` for the dashboard, `/docs` for the API reference, 
 
 Automated tests include mocked providers; a passing test suite alone does not establish that external services are configured or that generated content is accurate.
 
-The [CRM rule evaluation](evaluation/CRM_RULES_BENCHMARK.md) provides a reproducible baseline on 32 synthetic cases and explains its limitations.
+The [CRM rule evaluation](evaluation/CRM_RULES_BENCHMARK.md) records a reproducible before-and-after experiment on 32 synthetic edge cases. Its limitations and raw results are included; the numbers are not estimates of real-world accuracy.
 
 ## n8n workflows
 
