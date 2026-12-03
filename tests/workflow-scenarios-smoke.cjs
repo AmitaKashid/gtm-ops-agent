@@ -19,6 +19,7 @@ vm.runInContext(script,c);
   assert.throws(()=>c.sampleDealsForDate('2026-02-31'),/valid scan date/);
   assert.throws(()=>c.sampleDealsForDate('0001-01-01'),/valid scan date/);
   el('crm-date').value='2026-01-10';
+  c.loadCRMDeals();
   await c.scanCRM();
   const request = calls.find(x=>x.url.endsWith('/crm/analyze'));
   const payload = JSON.parse(request.opts.body);

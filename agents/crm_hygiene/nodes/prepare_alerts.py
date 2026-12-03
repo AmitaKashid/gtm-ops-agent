@@ -190,7 +190,7 @@ def prepare_alerts(state: CRMState) -> CRMState:
         f"Alerts: {high} urgent, "
         f"{medium} this week, "
         f"{low} low priority. "
-        f"Notifying {len(grouped)} owner(s)."
+        f"Prepared alerts for {len(grouped)} owner(s); no notifications sent."
     )
 
     state["owner_notifications"] = owner_notifications

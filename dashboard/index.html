@@ -565,9 +565,9 @@
   .sandbox-step strong { display:block; font-size:18px; color:var(--accent); overflow-wrap:anywhere; }
   .sandbox-step p { margin:8px 0 0; color:var(--text-muted); font-size:14px; }
   @media(max-width:768px) { .sandbox-fields,.sandbox-flow { grid-template-columns:1fr; } }
-  .example-result { margin:18px 0; padding:14px 16px; border:1px solid #c9ded0; border-radius:8px; background:#f4faf5; color:var(--text); }
-  .example-result summary { cursor:pointer; font-weight:650; }
-  .example-result p { margin:9px 0 0; color:var(--text-muted); font-size:14px; }
+  .example-result, .crm-input-review { margin:18px 0; padding:14px 16px; border:1px solid #c9ded0; border-radius:8px; background:#f4faf5; color:var(--text); }
+  .example-result summary, .crm-input-review summary { cursor:pointer; font-weight:650; }
+  .example-result p, .crm-input-review p { margin:9px 0 0; color:var(--text-muted); font-size:14px; }
   .example-actions { display:flex; flex-wrap:wrap; gap:10px; align-items:center; }
   .example-actions .btn { margin:0; }
   .example-actions .btn:disabled { opacity:.55; cursor:not-allowed; }
@@ -856,6 +856,11 @@
           <input type="text" id="crm-date" placeholder="e.g. 2026-05-28">
         </div>
         <p style="color:var(--text-muted);font-size:12px;margin-bottom:16px;">This scan uses sample deals. No CRM account is connected.</p>
+        <details class="crm-input-review"><summary>Inspect or edit the input deals</summary>
+          <p>These are the exact fictional records sent for scanning. Change a field and scan again to check the rules.</p>
+          <label for="crm-deals">Deals as JSON</label><textarea id="crm-deals" rows="16" style="width:100%;font-family:monospace"></textarea>
+          <button type="button" class="btn btn-secondary" onclick="loadCRMDeals()">Load sample for scan date</button>
+        </details>
         <details class="example-result"><summary>What might this example produce?</summary><p><strong>CRM example.</strong> Three fictional deals: one has no recent contact and is stuck in a stage, one has a missing phone, and one is healthy. The rule-based scan can evaluate them without an AI model.</p><p>This is a prewritten illustration for the default sample, not the result of your edits. No AI, CRM connection, or external action is used to show it.</p></details>
         <div class="example-actions"><button class="btn btn-primary" type="button" onclick="scanCRM()">Run sample scan</button><button class="btn btn-secondary" type="button" onclick="resetWorkflowExample('crm')">Reset sample</button></div>
       </div>
@@ -1160,6 +1165,10 @@ function resetWorkflowExample(page) {
     document.getElementById('comp-after').value = 'Dashboard analytics\nWeekly reports\nCSV export';
     document.getElementById('comp-example-result').textContent = '';
   }
+  if (page === 'crm') {
+    document.getElementById('crm-date').value = new Date().toISOString().slice(0, 10);
+    loadCRMDeals();
+  }
   if (page === 'hr') {
     ['hr-example-email', 'hr-example-calendar', 'hr-example-design'].forEach(id => { document.getElementById(id).checked = true; });
     document.getElementById('hr-example-crm').checked = false;
@@ -1314,6 +1323,11 @@ async function analyzeMeeting() {
   } catch(e) { showError('meeting-result', describeError(e)); }
 }
 
+function loadCRMDeals() {
+  try { document.getElementById('crm-deals').value = JSON.stringify(sampleDealsForDate(document.getElementById('crm-date').value), null, 2); }
+  catch (error) { showError('crm-result', describeError(error)); }
+}
+
 async function scanCRM() {
   showLoading('crm-result');
   const today = document.getElementById('crm-date').value || new Date().toISOString().split('T')[0];
@@ -1322,11 +1336,16 @@ async function scanCRM() {
       method: 'POST',
       headers: {'Content-Type': 'application/json'},
       body: JSON.stringify({
-        deals: sampleDealsForDate(today),
+        deals: document.getElementById('crm-deals').value.trim() ? JSON.parse(document.getElementById('crm-deals').value) : sampleDealsForDate(today),
         scan_date: today
       })
     });
     const d = await readResponse(res);
+    const reviews = (d.deal_reviews || []).map(review => {
+      const deal = review.deal || {};
+      const issues = (review.alerts || []).map(a => `${a.alert_type}: ${a.recommended_action}`).join('; ') || 'No rule violations';
+      return `<li><strong>${deal.deal_name || 'Unnamed'} (${deal.deal_id || '—'})</strong> — Last contact: ${deal.last_contact_date || 'missing'} (${review.days_since_contact ?? 'unknown'} days); stage changed: ${deal.stage_changed_date || 'missing'} (${review.days_in_stage ?? 'unknown'} days). ${issues}</li>`;
+    }).join('');
     document.getElementById('crm-result').innerHTML = `
       <div class="result-card">
         <div class="result-header">
@@ -1342,6 +1361,8 @@ async function scanCRM() {
         <hr class="divider">
         <div class="result-label">Scan Summary</div>
         <div class="result-text">${d.scan_summary || '—'}</div>
+        <p>Rules: contact is stale at ${d.rule_thresholds?.stale_days ?? 7} days; stage is stuck at ${d.rule_thresholds?.stuck_days ?? 14} days. A deal can have several alerts.</p>
+        <div class="result-label">Per-deal evidence</div><ul>${reviews}</ul>
       </div>`;
   } catch(e) { showError('crm-result', describeError(e)); }
 }
@@ -1431,6 +1452,7 @@ document.addEventListener('DOMContentLoaded', () => {
   // Auto-fill today's date
   const today = new Date().toISOString().split('T')[0];
   document.getElementById('crm-date').value = today;
+  loadCRMDeals();
   document.getElementById('comp-date').value = today;
   document.getElementById('meeting-date').value = today;
   // These routes are blocked by the hosted public service. Retain the local

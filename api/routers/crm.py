@@ -18,6 +18,10 @@ from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel, field_validator
 from typing import Optional, List, Dict
 from agents.crm_hygiene.graph import crm_hygiene_graph
+from agents.crm_hygiene.nodes.analyze_deals import (
+    STALE_DAYS_THRESHOLD, STUCK_DAYS_THRESHOLD,
+    calculate_days_inactive, calculate_days_in_stage,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -52,6 +56,16 @@ class CRMRequest(BaseModel):
     deals: List[DealInput]
     scan_date: Optional[str] = None
 
+    @field_validator("deals")
+    @classmethod
+    def validate_deals(cls, deals):
+        ids = [deal.deal_id for deal in deals]
+        if any(not deal.deal_id.strip() or not deal.deal_name.strip() for deal in deals):
+            raise ValueError("Every deal needs an ID and a name")
+        if len(set(ids)) != len(ids):
+            raise ValueError("Deal IDs must be unique")
+        return deals
+
     @field_validator("scan_date")
     @classmethod
     def validate_scan_date(cls, value: Optional[str]) -> Optional[str]:
@@ -80,6 +94,8 @@ class CRMResponse(BaseModel):
     low_priority_count: Optional[int] = None
     owner_notifications: Optional[Dict] = None
     scan_summary: Optional[str] = None
+    deal_reviews: Optional[List[Dict]] = None
+    rule_thresholds: Optional[Dict] = None
     error: Optional[str] = None
     completed: Optional[bool] = None
 
@@ -127,6 +143,17 @@ async def analyze_crm(request: CRMRequest):
             f"alerts={result.get('total_alerts_count')}"
         )
 
+        review_items = None
+        if result.get("completed") and result.get("scan_date"):
+            reference = datetime.strptime(result["scan_date"], "%Y-%m-%d").date()
+            alerts = result.get("alerts") or []
+            review_items = [
+                {"deal": deal,
+                 "days_since_contact": calculate_days_inactive(deal.get("last_contact_date"), reference),
+                 "days_in_stage": calculate_days_in_stage(deal.get("stage_changed_date"), reference),
+                 "alerts": [alert for alert in alerts if alert.get("deal_id") == deal.get("deal_id")]}
+                for deal in result.get("raw_deals", [])
+            ]
         return CRMResponse(
             request_id=request_id,
             scan_date=result.get("scan_date"),
@@ -155,6 +182,8 @@ async def analyze_crm(request: CRMRequest):
                 "owner_notifications"
             ),
             scan_summary=result.get("scan_summary"),
+            deal_reviews=review_items,
+            rule_thresholds={"stale_days": STALE_DAYS_THRESHOLD, "stuck_days": STUCK_DAYS_THRESHOLD},
             error=result.get("error"),
             completed=result.get("completed")
         )

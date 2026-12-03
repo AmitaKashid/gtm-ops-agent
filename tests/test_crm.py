@@ -39,3 +39,24 @@ def test_crm_counts_distinct_deals_and_individual_issues():
     assert {a["alert_type"] for a in notification["alerts"]} == {
         "stale", "incomplete", "stuck"
     }
+
+
+def test_response_exposes_calculations_and_alerts_for_each_deal():
+    deal = {'deal_id':'A','deal_name':'Example','company':'Example','owner':'Alex','stage':'Proposal','deal_value':0,'contact_email':'a@example.com','contact_phone':None,'last_contact_date':'2026-01-01','stage_changed_date':'2026-01-01'}
+    with TestClient(app) as client:
+        data = client.post('/crm/analyze', json={'deals':[deal], 'scan_date':'2026-01-15'}).json()
+    review = data['deal_reviews'][0]
+    assert review['deal']['deal_value'] == 0
+    assert review['days_since_contact'] == review['days_in_stage'] == 14
+    assert {a['alert_type'] for a in review['alerts']} == {'stale','stuck','incomplete'}
+    assert data['total_alerts_count'] == len(review['alerts']) == 3
+    assert data['problematic_deals_count'] == 1
+    assert data['rule_thresholds'] == {'stale_days':7,'stuck_days':14}
+    assert 'no notifications sent' in data['scan_summary']
+
+
+def test_duplicate_deal_ids_are_rejected():
+    deal = {'deal_id':'A','deal_name':'Example','company':'Example','owner':'Alex'}
+    with TestClient(app) as client:
+        response = client.post('/crm/analyze', json={'deals':[deal, deal]})
+    assert response.status_code == 422
