@@ -42,3 +42,5 @@ jobs:
         run: node tests/dashboard-smoke.cjs
       - name: Check workspace interface behavior
         run: node tests/workspace-ui-smoke.cjs
+      - name: Check public routing demo
+        run: node tests/public-routing-smoke.cjs

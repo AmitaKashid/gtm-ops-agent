@@ -587,6 +587,7 @@
       <section class="workspace-section" aria-labelledby="tasks-title">
         <div class="section-heading"><div><h2 id="tasks-title">What would you like to do?</h2><p>Choose a workflow to get started.</p></div><span class="health-pill">Service <strong id="healthStatus">—</strong></span></div>
         <div class="task-grid">
+          <button class="task-card" type="button" onclick="showPage('routing')"><span class="task-icon">↗</span><strong>Try inbound routing</strong><span>See how fictional leads are routed and why.</span><small>NO SIGN-IN →</small></button>
           <button class="task-card" type="button" onclick="showPage('leads')"><span class="task-icon">↗</span><strong>Analyze a lead</strong><span>Assess interest and draft a reply.</span><small>LEAD INTELLIGENCE →</small></button>
           <button class="task-card" type="button" onclick="showPage('emails')"><span class="task-icon">✉</span><strong>Triage an email</strong><span>Classify an email and prepare a response.</span><small>EMAIL TRIAGE →</small></button>
           <button class="task-card" type="button" onclick="showPage('meetings')"><span class="task-icon">◷</span><strong>Summarize a meeting</strong><span>Find decisions and action items in a transcript.</span><small>MEETING INTELLIGENCE →</small></button>
@@ -594,6 +595,19 @@
         </div>
       </section>
       <div class="availability-note"><strong>More workflows</strong><span>Competitor monitoring and HR onboarding are unavailable in the public demo.</span></div>
+    </div>
+
+    <!-- Fixed examples use the same policy as the authenticated workspace. -->
+    <div class="page" id="page-routing">
+      <div class="card">
+        <div class="card-title">Inbound routing · Interactive example</div>
+        <p class="form-note">Choose a fictional scenario to see the proposed route and reason. Facts are examples; no CRM update or message is sent.</p>
+        <div class="form-group"><label for="routing-scenario">Scenario</label><select id="routing-scenario"><option value="qualified">New demo request</option><option value="existing">Existing opportunity</option><option value="unknown">Unknown customer status</option></select></div>
+        <button class="btn btn-primary" type="button" onclick="runRoutingDemo()">Run example</button>
+      </div>
+      <div class="card" id="routing-output" hidden aria-live="polite"><div class="card-title" id="routing-title"></div><p id="routing-facts"></p><p><strong>Proposed route: </strong><span id="routing-decision"></span></p><p><strong>Reason: </strong><span id="routing-reason"></span></p><p class="form-note">Illustrative rule thresholds; the inputs are not verified. Nothing is saved or sent.</p></div>
+      <p id="routing-error" role="status" aria-live="polite"></p>
+      <div class="card"><div class="card-title">Engineering evidence</div><p class="form-note">Explore the code, synthetic evaluation and documented limitations.</p><p><a style="color:var(--accent)" href="https://github.com/AmitaKashid/gtm-ops-agent/blob/main/evaluation/CRM_RULES_BENCHMARK.md" target="_blank" rel="noopener noreferrer">CRM evaluation →</a></p><p><a style="color:var(--accent)" href="https://github.com/AmitaKashid/gtm-ops-agent/blob/main/docs/GTM_ENGINE_RESEARCH.md" target="_blank" rel="noopener noreferrer">Design and roadmap →</a></p></div>
     </div>
 
     <!-- Lead Intelligence -->
@@ -767,7 +781,9 @@ function setApiUrl() {
   checkHealth();
 }
 
+let routingDemoVersion = 0;
 function showPage(page) {
+  routingDemoVersion++;
   document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
   document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
   document.getElementById('page-' + page).classList.add('active');
@@ -780,6 +796,7 @@ function showPage(page) {
 
   const titles = {
     dashboard: ['Dashboard', 'Choose a task and work with sample data'],
+    routing: ['Inbound routing', 'Try an explainable example with fictional data'],
     leads: ['Lead Intelligence', 'Assess interest and draft an email for review'],
     emails: ['Email Triage', 'Classify an email and prepare a reply'],
     meetings: ['Meeting Intelligence', 'Summarize a transcript and identify action items'],
@@ -797,6 +814,25 @@ function showPage(page) {
       n.classList.add('active');
     }
   });
+}
+
+async function runRoutingDemo() {
+  const version = ++routingDemoVersion;
+  const scenario = document.getElementById('routing-scenario').value;
+  const result = document.getElementById('routing-output'), error = document.getElementById('routing-error');
+  result.hidden = true; error.textContent = 'Running example…';
+  try {
+    if (!API_URL) throw new Error('API not configured');
+    const response = await fetch(API_URL + '/demo/routing/' + encodeURIComponent(scenario));
+    if (!response.ok) throw new Error('API unavailable');
+    const data = await response.json();
+    if (version !== routingDemoVersion || document.getElementById('routing-scenario').value !== scenario) return;
+    document.getElementById('routing-title').textContent = data.title;
+    document.getElementById('routing-facts').textContent = `Event: ${data.facts.event_type.replaceAll('_', ' ')} · Territory: ${data.facts.country} · Employees: ${data.facts.employee_count} · Customer status: ${data.facts.known_customer === null ? 'unknown' : data.facts.known_customer ? 'existing' : 'new'}`;
+    document.getElementById('routing-decision').textContent = data.result.decision.replaceAll('_', ' ') + (data.result.owner ? ' · ' + data.result.owner : '');
+    document.getElementById('routing-reason').textContent = data.result.reason.replaceAll('_', ' ');
+    error.textContent = ''; result.hidden = false;
+  } catch (e) { if (version === routingDemoVersion && document.getElementById('routing-scenario').value === scenario) error.textContent = 'Could not load the example. The service may be starting; please try again.'; }
 }
 
 async function checkHealth() {
