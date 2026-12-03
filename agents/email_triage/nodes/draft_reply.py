@@ -350,20 +350,9 @@ async def draft_reply(state: EmailState) -> EmailState:
             f"subject='{state['draft_reply_subject']}'"
         )
 
-    except Exception as e:
-        logger.error(
-            f"[{state.get('request_id')}] "
-            f"Node 3: Reply drafting failed — {str(e)}"
-        )
-        state["draft_reply_subject"] = (
-            f"Re: {state.get('subject', 'Your message')}"
-        )
-        state["draft_reply_body"] = (
-            f"Hi {state.get('sender_name', 'there')},\n\n"
-            f"Thank you for reaching out. "
-            f"A member of our team will be in touch shortly."
-            f"\n\nBest regards"
-        )
-        state["reply_tone"] = "friendly"
+    except Exception:
+        logger.exception("[%s] Workflow step failed", state.get("request_id"))
+        state["error"] = "Email reply drafting failed; please retry."
+        state["completed"] = False
 
     return state

@@ -60,6 +60,7 @@ class MeetingResponse(BaseModel):
     topics_discussed: Optional[str] = None
     participants_identified: Optional[str] = None
     action_items_count: Optional[int] = None
+    action_items: Optional[List[dict]] = None
     decisions_made: Optional[str] = None
     blockers_identified: Optional[str] = None
     summary: Optional[str] = None
@@ -138,6 +139,7 @@ async def analyze_meeting(meeting: MeetingRequest):
                 "participants_identified"
             ),
             action_items_count=result.get("action_items_count"),
+            action_items=result.get("action_items"),
             decisions_made=result.get("decisions_made"),
             blockers_identified=result.get("blockers_identified"),
             summary=result.get("summary"),

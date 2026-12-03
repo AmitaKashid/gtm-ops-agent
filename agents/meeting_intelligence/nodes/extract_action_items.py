@@ -13,16 +13,13 @@ decided and who owns what. This node
 captures everything automatically.
 
 
-Business value:
-Without this — 30% of action items from
-meetings are never followed up.
-With this — 100% captured, assigned,
-and tracked automatically.
+Outputs require human review; no follow-up is sent automatically.
 """
 
 import json
 import logging
 import os
+import re
 from langchain_groq import ChatGroq
 from langchain_ollama import ChatOllama
 from langchain_core.prompts import ChatPromptTemplate
@@ -59,7 +56,10 @@ EXTRACT_ACTION_ITEMS_PROMPT = ChatPromptTemplate.from_messages([
         """You are an expert meeting analyst specialising
         in extracting actionable information.
 
-        Extract all action items, decisions, and blockers.
+        Extract action items, decisions, and blockers from the transcript only.
+        Do not invent owners, deadlines, commitments, or decisions.
+        Use null when the owner or deadline was not explicitly stated.
+        Preserve relative deadlines as stated; do not infer calendar dates.
 
         For action items respond with valid JSON array:
         ACTION_ITEMS: [
@@ -99,65 +99,38 @@ def parse_action_items_response(response_text: str) -> dict:
     Parses LLM action items response.
     Action items are JSON — requires careful parsing.
     """
-    result = {
-        "action_items": [],
-        "decisions_made": "No decisions recorded",
-        "blockers_identified": "None identified"
+    # Accept both the requested labelled format and a JSON code fence.
+    match = re.search(r"(?im)^\s*ACTION_ITEMS\s*:\s*", response_text)
+    if not match:
+        raise ValueError("Missing action item list")
+    payload = response_text[match.end():].lstrip()
+    if payload.startswith("```"):
+        payload = re.sub(r"^```(?:json)?\s*", "", payload, count=1, flags=re.I)
+    try:
+        items, _ = json.JSONDecoder().raw_decode(payload)
+    except (ValueError, TypeError) as exc:
+        raise ValueError("Invalid action item list") from exc
+    if not isinstance(items, list):
+        raise ValueError("Action items must be a list")
+    validated = []
+    for item in items:
+        if not isinstance(item, dict) or not isinstance(item.get("task"), str) or not item["task"].strip():
+            raise ValueError("Each action item needs a task description")
+        if any(item.get(key) is not None and not isinstance(item[key], str) for key in ("owner", "deadline", "priority")):
+            raise ValueError("Invalid action item field")
+        validated.append({
+            "task": item["task"].strip(),
+            "owner": item.get("owner") or None,
+            "deadline": item.get("deadline") or None,
+            "priority": item.get("priority") or "medium",
+        })
+    decisions = re.search(r"(?ims)^\s*DECISIONS_MADE\s*:\s*(.*?)(?=^\s*BLOCKERS_IDENTIFIED\s*:|\Z)", response_text)
+    blockers = re.search(r"(?ims)^\s*BLOCKERS_IDENTIFIED\s*:\s*(.*)\Z", response_text)
+    return {
+        "action_items": validated,
+        "decisions_made": decisions.group(1).strip() if decisions else "Not provided",
+        "blockers_identified": blockers.group(1).strip() if blockers else "Not provided",
     }
-
-    lines = response_text.strip().split("\n")
-    json_lines = []
-    reading_json = False
-    decisions_lines = []
-    reading_decisions = False
-
-    for line in lines:
-        if line.startswith("ACTION_ITEMS:"):
-            reading_json = True
-            json_content = line.replace(
-                "ACTION_ITEMS:", ""
-            ).strip()
-            if json_content:
-                json_lines.append(json_content)
-
-        elif line.startswith("DECISIONS_MADE:"):
-            reading_json = False
-            reading_decisions = True
-            content = line.replace(
-                "DECISIONS_MADE:", ""
-            ).strip()
-            if content:
-                decisions_lines.append(content)
-
-        elif line.startswith("BLOCKERS_IDENTIFIED:"):
-            reading_decisions = False
-            result["blockers_identified"] = line.replace(
-                "BLOCKERS_IDENTIFIED:", ""
-            ).strip()
-
-        elif reading_json:
-            json_lines.append(line)
-
-        elif reading_decisions:
-            decisions_lines.append(line)
-
-    # Parse JSON action items
-    if json_lines:
-        json_str = "\n".join(json_lines).strip()
-        try:
-            action_items = json.loads(json_str)
-            if isinstance(action_items, list):
-                result["action_items"] = action_items
-        except json.JSONDecodeError:
-            logger.warning("Could not parse action items JSON")
-            result["action_items"] = []
-
-    if decisions_lines:
-        result["decisions_made"] = "\n".join(
-            decisions_lines
-        ).strip()
-
-    return result
 
 
 async def extract_action_items(
@@ -215,10 +188,7 @@ async def extract_action_items(
             "topics_discussed": state.get(
                 "topics_discussed", "Not identified"
             ),
-            "cleaned_transcript": state.get(
-                "cleaned_transcript",
-                state.get("transcript", "")
-            )
+            "cleaned_transcript": state.get("transcript", "")
         })
 
         # ==========================================
@@ -246,14 +216,9 @@ async def extract_action_items(
             f"{state['action_items_count']} action items found"
         )
 
-    except Exception as e:
-        logger.error(
-            f"[{state.get('request_id')}] "
-            f"Node 2: Extraction failed — {str(e)}"
-        )
-        state["action_items"] = []
-        state["decisions_made"] = "Extraction unavailable"
-        state["blockers_identified"] = "Unknown"
-        state["action_items_count"] = 0
+    except Exception:
+        logger.exception("[%s] Action item extraction failed", state.get("request_id"))
+        state["error"] = "Action item extraction failed; please retry or review the transcript manually."
+        state["completed"] = False
 
     return state

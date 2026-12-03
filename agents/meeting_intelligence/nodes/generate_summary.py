@@ -55,7 +55,7 @@ GENERATE_SUMMARY_PROMPT = ChatPromptTemplate.from_messages([
         """You are an expert at writing concise
         meeting summaries for busy professionals.
 
-        Write a summary that can be read in 30 seconds.
+        Write a summary that can be read in 30 seconds. Use only facts in the transcript. Do not invent decisions or deadlines.
         It goes directly to Slack so use Slack formatting.
 
         Always respond in this exact format:
@@ -202,10 +202,7 @@ async def generate_summary(
             "blockers_identified": state.get(
                 "blockers_identified", "None"
             ),
-            "cleaned_transcript": state.get(
-                "cleaned_transcript",
-                state.get("transcript", "")
-            )
+            "cleaned_transcript": state.get("transcript", "")
         })
 
         # ==========================================
@@ -229,17 +226,9 @@ async def generate_summary(
             f"Node 3: Summary generated successfully"
         )
 
-    except Exception as e:
-        logger.error(
-            f"[{state.get('request_id')}] "
-            f"Node 3: Summary generation failed — {str(e)}"
-        )
-        state["summary"] = (
-            f"Summary unavailable for "
-            f"{state.get('meeting_title', 'this meeting')}. "
-            f"Please review transcript manually."
-        )
-        state["key_outcomes"] = "See meeting transcript"
-        state["next_meeting_suggested"] = "None"
+    except Exception:
+        logger.exception("[%s] Workflow step failed", state.get("request_id"))
+        state["error"] = "Meeting summary generation failed; please retry."
+        state["completed"] = False
 
     return state

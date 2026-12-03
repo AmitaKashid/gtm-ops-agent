@@ -243,13 +243,9 @@ async def extract_context(state: EmailState) -> EmailState:
             f"urgent={state['requires_immediate_action']}"
         )
 
-    except Exception as e:
-        logger.error(
-            f"[{state.get('request_id')}] "
-            f"Node 2: Context extraction failed — {str(e)}"
-        )
-        state["sender_company"] = "Unknown"
-        state["core_request"] = "See original email"
-        state["requires_immediate_action"] = False
+    except Exception:
+        logger.exception("[%s] Workflow step failed", state.get("request_id"))
+        state["error"] = "Email context extraction failed; please retry."
+        state["completed"] = False
 
     return state

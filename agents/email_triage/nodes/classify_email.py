@@ -197,16 +197,9 @@ async def classify_email(state: EmailState) -> EmailState:
             f"sentiment={state['sentiment']}"
         )
 
-    except Exception as e:
-        logger.error(
-            f"[{state.get('request_id')}] "
-            f"Node 1: Classification failed — {str(e)}"
-        )
-        state["classification"] = "SUPPORT"
-        state["priority"] = "MEDIUM"
-        state["sentiment"] = "NEUTRAL"
-        state["classification_reasoning"] = (
-            "Classification unavailable — manual review needed"
-        )
+    except Exception:
+        logger.exception("[%s] Workflow step failed", state.get("request_id"))
+        state["error"] = "Email classification failed; please retry."
+        state["completed"] = False
 
     return state

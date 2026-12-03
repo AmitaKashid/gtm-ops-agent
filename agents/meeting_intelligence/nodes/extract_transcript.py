@@ -239,16 +239,9 @@ async def extract_transcript(
             f"topics={state['topics_discussed']}"
         )
 
-    except Exception as e:
-        logger.error(
-            f"[{state.get('request_id')}] "
-            f"Node 1: Extraction failed — {str(e)}"
-        )
-        state["meeting_type"] = "general"
-        state["cleaned_transcript"] = state["transcript"]
-        state["topics_discussed"] = "Extraction unavailable"
-        state["participants_identified"] = state.get(
-            "attendees", "Unknown"
-        )
+    except Exception:
+        logger.exception("[%s] Workflow step failed", state.get("request_id"))
+        state["error"] = "Meeting transcript analysis failed; please retry."
+        state["completed"] = False
 
     return state

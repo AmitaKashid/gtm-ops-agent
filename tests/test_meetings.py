@@ -36,6 +36,7 @@ def test_meeting_produces_task_payload_with_stubbed_models(monkeypatch):
     assert response.status_code == 200
     result = response.json()
     assert result["action_items_count"] == 1
+    assert result["action_items"][0]["owner"] == "Ahmed"
     tasks = json.loads(result["notion_tasks_payload"])
     assert tasks[0]["title"] == "Draft plan"
     assert tasks[0]["assignee"] == "Ahmed"
