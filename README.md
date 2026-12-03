@@ -6,6 +6,25 @@ A demonstration workspace for lead analysis, email triage, meeting summaries, an
 - [Open the GitHub Pages dashboard](https://amitakashid.github.io/gtm-ops-agent/)
 - [Deployment guide](DEPLOYMENT.md)
 
+## Recruiter walkthrough
+
+1. Open the [public demo](https://gtm-ops-agent.onrender.com/) or [GitHub Pages](https://amitakashid.github.io/gtm-ops-agent/). Select **Try inbound routing**, choose a fictional scenario, and select **Run example**. No sign-in or model-provider key is required; the hosted API may take time to wake up.
+2. Compare the new-lead, existing-opportunity and unknown-status decisions. The route and reason come from the same deterministic policy used in the authenticated workspace. Inputs are illustrative; no real messages or CRM updates occur.
+3. Explore the [evaluation](evaluation/CRM_RULES_BENCHMARK.md) and [engineering case study](docs/PORTFOLIO.md). The [workspace](https://gtm-ops-workspace.onrender.com/workspace-app) is a separate, membership-restricted preview.
+
+## Design at a glance
+
+```mermaid
+flowchart TD
+  A[Public example dashboard] --> B[FastAPI demo endpoint]
+  C[Authenticated workspace] --> D[Workspace API and membership check]
+  B --> E[Deterministic routing policy]
+  D --> E
+  D --> F[Organization data in PostgreSQL]
+```
+
+The routing policy makes a proposal; it does not persist event IDs across requests or take external actions. Other example workflows call an LLM provider and may be unavailable when its quota or configuration is exhausted. More detail: [engineering case study](docs/PORTFOLIO.md).
+
 ## Try the demo
 
 Use fictional information only. Review generated output before relying on it. The free service may take a minute to wake after inactivity, and usage may be limited.
