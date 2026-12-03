@@ -93,3 +93,27 @@ def test_missing_email_classification_is_not_silently_guessed():
     module = importlib.import_module('agents.email_triage.nodes.classify_email')
     with pytest.raises(ValueError):
         module.parse_classification_response('I cannot tell')
+
+
+def test_action_parser_accepts_json_object_and_fences():
+    actions = importlib.import_module('agents.meeting_intelligence.nodes.extract_action_items')
+    parsed = actions.parse_action_items_response('```json\n{"action_items": [{"task": "Draft plan", "owner": "Sam", "deadline": null}], "decisions_made": "Pilot", "blockers_identified": "None"}\n```')
+    assert parsed['action_items'][0]['owner'] == 'Sam'
+    assert parsed['decisions_made'] == 'Pilot'
+
+
+def test_meeting_retries_invalid_json_once(monkeypatch):
+    actions = importlib.import_module('agents.meeting_intelligence.nodes.extract_action_items')
+    transcript = importlib.import_module('agents.meeting_intelligence.nodes.extract_transcript')
+    summary = importlib.import_module('agents.meeting_intelligence.nodes.generate_summary')
+    calls = []
+    def respond(_):
+        calls.append(1)
+        return AIMessage(content='malformed' if len(calls) == 1 else '{"action_items": [{"task":"Draft plan", "owner":"Sam", "deadline":null}]}')
+    monkeypatch.setattr(transcript, 'get_llm', lambda: model('MEETING_TYPE: planning\nCLEANED_CONTENT: Notes'))
+    monkeypatch.setattr(actions, 'get_llm', lambda: RunnableLambda(respond))
+    monkeypatch.setattr(summary, 'get_llm', lambda: model('SUMMARY: Plan'))
+    with TestClient(app) as client:
+        data = client.post('/meetings/analyze', json={'transcript':'Sam will draft a plan.'}).json()
+    assert data['completed'] is True and data['action_items'][0]['owner'] == 'Sam'
+    assert len(calls) == 2

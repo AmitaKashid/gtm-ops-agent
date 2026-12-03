@@ -61,22 +61,15 @@ EXTRACT_ACTION_ITEMS_PROMPT = ChatPromptTemplate.from_messages([
         Use null when the owner or deadline was not explicitly stated.
         Preserve relative deadlines as stated; do not infer calendar dates.
 
-        For action items respond with valid JSON array:
-        ACTION_ITEMS: [
-          {{
-            "task": "description of task",
-            "owner": "person responsible or null",
-            "deadline": "deadline mentioned or null",
-            "priority": "high/medium/low"
-          }}
-        ]
-
-        Then add:
-        DECISIONS_MADE: [bullet points of decisions]
-        BLOCKERS_IDENTIFIED: [blockers or NONE]
-
-        If no action items found return empty array: []
-        Always return valid JSON for ACTION_ITEMS."""
+        Return ONLY one valid JSON object, without markdown:
+        {{"action_items": [{{"task": "description", "owner": null,
+        "deadline": null, "priority": "medium"}}],
+        "decisions_made": "decisions or None identified",
+        "blockers_identified": "blockers or None identified"}}
+        Use an empty action_items list when none were stated.
+        Keep task descriptions specific. Values for owner and deadline must
+        be strings or null. Do not assign tasks based solely on a discussion.
+        """
     ),
     (
         "human",
@@ -99,17 +92,33 @@ def parse_action_items_response(response_text: str) -> dict:
     Parses LLM action items response.
     Action items are JSON — requires careful parsing.
     """
-    # Accept both the requested labelled format and a JSON code fence.
-    match = re.search(r"(?im)^\s*ACTION_ITEMS\s*:\s*", response_text)
-    if not match:
-        raise ValueError("Missing action item list")
-    payload = response_text[match.end():].lstrip()
-    if payload.startswith("```"):
-        payload = re.sub(r"^```(?:json)?\s*", "", payload, count=1, flags=re.I)
+    if not isinstance(response_text, str):
+        raise ValueError("Invalid model response")
+    text = response_text.strip()
+    if text.startswith("```"):
+        text = re.sub(r"^```(?:json)?\s*", "", text, count=1, flags=re.I)
+        text = re.sub(r"\s*```\s*$", "", text, count=1)
+    labelled = re.search(r"(?im)^\s*ACTION_ITEMS\s*:\s*", text)
     try:
-        items, _ = json.JSONDecoder().raw_decode(payload)
+        if labelled:
+            payload = text[labelled.end():].lstrip()
+            payload = re.sub(r"^```(?:json)?\s*", "", payload, count=1, flags=re.I)
+            items, _ = json.JSONDecoder().raw_decode(payload)
+            decisions_match = re.search(r"(?ims)^\s*DECISIONS_MADE\s*:\s*(.*?)(?=^\s*BLOCKERS_IDENTIFIED\s*:|\Z)", text)
+            blockers_match = re.search(r"(?ims)^\s*BLOCKERS_IDENTIFIED\s*:\s*(.*)\Z", text)
+            decisions = decisions_match.group(1).strip() if decisions_match else "Not provided"
+            blockers = blockers_match.group(1).strip() if blockers_match else "Not provided"
+        else:
+            payload = json.loads(text)
+            if not isinstance(payload, dict) or "action_items" not in payload:
+                raise ValueError("Missing action item list")
+            items = payload["action_items"]
+            decisions = payload.get("decisions_made") or "Not provided"
+            blockers = payload.get("blockers_identified") or "Not provided"
+            if not isinstance(decisions, str) or not isinstance(blockers, str):
+                raise ValueError("Invalid meeting details")
     except (ValueError, TypeError) as exc:
-        raise ValueError("Invalid action item list") from exc
+        raise ValueError("Invalid action item response") from exc
     if not isinstance(items, list):
         raise ValueError("Action items must be a list")
     validated = []
@@ -124,13 +133,7 @@ def parse_action_items_response(response_text: str) -> dict:
             "deadline": item.get("deadline") or None,
             "priority": item.get("priority") or "medium",
         })
-    decisions = re.search(r"(?ims)^\s*DECISIONS_MADE\s*:\s*(.*?)(?=^\s*BLOCKERS_IDENTIFIED\s*:|\Z)", response_text)
-    blockers = re.search(r"(?ims)^\s*BLOCKERS_IDENTIFIED\s*:\s*(.*)\Z", response_text)
-    return {
-        "action_items": validated,
-        "decisions_made": decisions.group(1).strip() if decisions else "Not provided",
-        "blockers_identified": blockers.group(1).strip() if blockers else "Not provided",
-    }
+    return {"action_items": validated, "decisions_made": decisions, "blockers_identified": blockers}
 
 
 async def extract_action_items(
@@ -178,7 +181,7 @@ async def extract_action_items(
         llm = get_llm()
         chain = EXTRACT_ACTION_ITEMS_PROMPT | llm
 
-        response = await chain.ainvoke({
+        model_input = {
             "meeting_type": state.get(
                 "meeting_type", "general"
             ),
@@ -189,14 +192,15 @@ async def extract_action_items(
                 "topics_discussed", "Not identified"
             ),
             "cleaned_transcript": state.get("transcript", "")
-        })
-
-        # ==========================================
-        # Step 3 — Parse response
-        # ==========================================
-        action_data = parse_action_items_response(
-            response.content
-        )
+        }
+        response = await chain.ainvoke(model_input)
+        try:
+            action_data = parse_action_items_response(response.content)
+        except ValueError:
+            # Retry a malformed response once; do not retry provider failures.
+            logger.warning("[%s] Invalid action response; retrying once", state.get("request_id"))
+            response = await chain.ainvoke(model_input)
+            action_data = parse_action_items_response(response.content)
 
         # ==========================================
         # Step 4 — Update state
