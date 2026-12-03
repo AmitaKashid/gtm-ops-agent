@@ -734,6 +734,7 @@
     <!-- Lead Intelligence -->
     <div class="page" id="page-leads">
       <div class="card">
+        <div class="form-group"><label for="leads-scenario">Try an example</label><select id="leads-scenario" onchange="loadWorkflowScenario('leads', this.value)"><option value="default">Demo request</option><option value="alternate">Early-stage inquiry</option></select><p class="form-note">Fictional example loaded. Edit the fields or run the workflow to see its current result.</p></div>
         <div class="card-title">🎯 Analyze New Lead</div>
         <p class="form-note">The model generates this assessment without verified web research. Review all facts and use fictional details.</p>
         <div class="grid-2">
@@ -767,7 +768,7 @@
             </div>
           </div>
         </div>
-        <details class="example-result"><summary>View prepared example outcome</summary><p><strong>Lead example.</strong> A team requests a product demo. A possible next step is to review fit and arrange a discovery conversation.</p><p>This is a prewritten illustration for the default sample, not the result of your edits. No AI, CRM connection, or external action is used to show it.</p></details>
+        <details class="example-result"><summary>What might this example produce?</summary><p><strong>Lead example.</strong> A team requests a product demo. A possible next step is to review fit and arrange a discovery conversation.</p><p>This is a prewritten illustration for the default sample, not the result of your edits. No AI, CRM connection, or external action is used to show it.</p></details>
         <div class="example-actions"><button class="btn btn-primary" type="button" onclick="analyzeLead()">Run live analysis</button><button class="btn btn-secondary" type="button" onclick="resetWorkflowExample('leads')">Reset sample</button></div><p class="form-note">Live analysis calls the configured model provider and may be unavailable.</p>
       </div>
       <div id="lead-result" aria-live="polite"></div>
@@ -776,6 +777,7 @@
     <!-- Email Triage -->
     <div class="page" id="page-emails">
       <div class="card">
+        <div class="form-group"><label for="emails-scenario">Try an example</label><select id="emails-scenario" onchange="loadWorkflowScenario('emails', this.value)"><option value="default">Product demo request</option><option value="alternate">Support request</option></select><p class="form-note">Fictional example loaded. Edit the fields or run the workflow to see its current result.</p></div>
         <div class="card-title">📧 Triage Incoming Email</div>
         <p class="form-note">Paste a fictional email. Replies are drafts and are not sent.</p>
         <div class="grid-2">
@@ -800,7 +802,7 @@
             </div>
           </div>
         </div>
-        <details class="example-result"><summary>View prepared example outcome</summary><p><strong>Email example.</strong> A demo request could be classified as sales and routed for a human to review a draft response.</p><p>This is a prewritten illustration for the default sample, not the result of your edits. No AI, CRM connection, or external action is used to show it.</p></details>
+        <details class="example-result"><summary>What might this example produce?</summary><p><strong>Email example.</strong> A demo request could be classified as sales and routed for a human to review a draft response.</p><p>This is a prewritten illustration for the default sample, not the result of your edits. No AI, CRM connection, or external action is used to show it.</p></details>
         <div class="example-actions"><button class="btn btn-primary" type="button" onclick="triageEmail()">Run live triage</button><button class="btn btn-secondary" type="button" onclick="resetWorkflowExample('emails')">Reset sample</button></div><p class="form-note">Live triage calls the configured model provider; no reply is sent.</p>
       </div>
       <div id="email-result" aria-live="polite"></div>
@@ -809,6 +811,7 @@
     <!-- Meeting Intelligence -->
     <div class="page" id="page-meetings">
       <div class="card">
+        <div class="form-group"><label for="meetings-scenario">Try an example</label><select id="meetings-scenario" onchange="loadWorkflowScenario('meetings', this.value)"><option value="default">Dashboard planning</option><option value="alternate">Pilot launch</option></select><p class="form-note">Fictional example loaded. Edit the fields or run the workflow to see its current result.</p></div>
         <div class="card-title">🗓 Analyze Meeting</div>
         <p class="form-note">Use a fictional transcript. This workflow does not create external tasks.</p>
         <div class="grid-2">
@@ -837,7 +840,7 @@
             </div>
           </div>
         </div>
-        <details class="example-result"><summary>View prepared example outcome</summary><p><strong>Meeting example.</strong> A possible summary is to prepare a dashboard design. Example action items: Sam drafts the design by Friday; Alex provides sample data by Wednesday.</p><p>This is a prewritten illustration for the default sample, not the result of your edits. No AI, CRM connection, or external action is used to show it.</p></details>
+        <details class="example-result"><summary>What might this example produce?</summary><p><strong>Meeting example.</strong> A possible summary is to prepare a dashboard design. Example action items: Sam drafts the design by Friday; Alex provides sample data by Wednesday.</p><p>This is a prewritten illustration for the default sample, not the result of your edits. No AI, CRM connection, or external action is used to show it.</p></details>
         <div class="example-actions"><button class="btn btn-primary" type="button" onclick="analyzeMeeting()">Run live analysis</button><button class="btn btn-secondary" type="button" onclick="resetWorkflowExample('meetings')">Reset sample</button></div><p class="form-note">Live analysis calls the configured model provider and does not create external tasks.</p>
       </div>
       <div id="meeting-result" aria-live="polite"></div>
@@ -853,7 +856,7 @@
           <input type="text" id="crm-date" placeholder="e.g. 2026-05-28">
         </div>
         <p style="color:var(--text-muted);font-size:12px;margin-bottom:16px;">This scan uses sample deals. No CRM account is connected.</p>
-        <details class="example-result"><summary>View prepared example outcome</summary><p><strong>CRM example.</strong> Three fictional deals: one has no recent contact and is stuck in a stage, one has a missing phone, and one is healthy. The rule-based scan can evaluate them without an AI model.</p><p>This is a prewritten illustration for the default sample, not the result of your edits. No AI, CRM connection, or external action is used to show it.</p></details>
+        <details class="example-result"><summary>What might this example produce?</summary><p><strong>CRM example.</strong> Three fictional deals: one has no recent contact and is stuck in a stage, one has a missing phone, and one is healthy. The rule-based scan can evaluate them without an AI model.</p><p>This is a prewritten illustration for the default sample, not the result of your edits. No AI, CRM connection, or external action is used to show it.</p></details>
         <div class="example-actions"><button class="btn btn-primary" type="button" onclick="scanCRM()">Run sample scan</button><button class="btn btn-secondary" type="button" onclick="resetWorkflowExample('crm')">Reset sample</button></div>
       </div>
       <div id="crm-result" aria-live="polite"></div>
@@ -864,12 +867,20 @@
       <div class="card">
         <div class="card-title">🔍 Competitor Intelligence Scan</div>
         <p style="color:var(--text-muted);font-size:13px;margin-bottom:20px;">Live website scanning is unavailable in the public demo. Explore the fictional prepared example below.</p>
+        <div class="form-group"><label for="comp-before">Earlier product description</label><textarea id="comp-before" rows="3">Dashboard analytics
+Weekly reports</textarea></div>
+        <div class="form-group"><label for="comp-after">Updated product description</label><textarea id="comp-after" rows="3">Dashboard analytics
+Weekly reports
+CSV export</textarea></div>
+        <button class="btn btn-secondary" type="button" onclick="compareExampleText()">Compare example text</button>
+        <p class="form-note">Editable text comparison; no website is accessed and no significance is inferred.</p>
+        <div id="comp-example-result" aria-live="polite"></div>
         <div class="form-group">
           <label for="comp-date">Report Date</label>
           <input type="text" id="comp-date" placeholder="e.g. 2026-05-28">
         </div>
         <p style="color:var(--text-muted);font-size:12px;margin-bottom:16px;">The public demo does not run website scans.</p>
-        <details class="example-result"><summary>View prepared example outcome</summary><p><strong>Competitor example.</strong> Fictional before: dashboards only. Fictional after: dashboards plus CSV export. A reviewer could assess whether this change matters. No website is scanned here.</p><p>This is a prewritten illustration for the default sample, not the result of your edits. No AI, CRM connection, or external action is used to show it.</p></details>
+        <details class="example-result"><summary>What might this example produce?</summary><p><strong>Competitor example.</strong> Fictional before: dashboards only. Fictional after: dashboards plus CSV export. A reviewer could assess whether this change matters. No website is scanned here.</p><p>This is a prewritten illustration for the default sample, not the result of your edits. No AI, CRM connection, or external action is used to show it.</p></details>
         <div class="example-actions"><button id="competitor-live" class="btn btn-primary" type="button" onclick="scanCompetitors()">Run live scan</button><button class="btn btn-secondary" type="button" onclick="resetWorkflowExample('competitors')">Reset sample</button></div><p class="form-note">Live scanning is disabled on the hosted public demo.</p>
       </div>
       <div id="comp-result"></div>
@@ -887,7 +898,16 @@
         <div style="background:var(--accent-dim);border:1px solid rgba(0,151,117,0.2);border-radius:8px;padding:12px 16px;margin-bottom:16px;font-size:12px;color:var(--accent);">
           Provisioning is disabled until authenticated approval is implemented.
         </div>
-        <details class="example-result"><summary>View prepared example outcome</summary><p><strong>Onboarding example.</strong> A fictional access plan might list email, calendar and a design tool for human review. No accounts are created and no approval request is sent.</p><p>This is a prewritten illustration for the default sample, not the result of your edits. No AI, CRM connection, or external action is used to show it.</p></details>
+        <fieldset class="form-group"><legend>Choose requested access for the example plan</legend>
+          <label><input id="hr-example-email" type="checkbox" checked> Email</label>
+          <label><input id="hr-example-calendar" type="checkbox" checked> Calendar</label>
+          <label><input id="hr-example-design" type="checkbox" checked> Design tools</label>
+          <label><input id="hr-example-crm" type="checkbox"> CRM</label>
+        </fieldset>
+        <button class="btn btn-secondary" type="button" onclick="previewAccessPlan()">Preview access plan</button>
+        <p class="form-note">This checklist uses the selections above; it does not interpret the request or create accounts.</p>
+        <div id="hr-example-result" aria-live="polite"></div>
+        <details class="example-result"><summary>What might this example produce?</summary><p><strong>Onboarding example.</strong> A fictional access plan might list email, calendar and a design tool for human review. No accounts are created and no approval request is sent.</p><p>This is a prewritten illustration for the default sample, not the result of your edits. No AI, CRM connection, or external action is used to show it.</p></details>
         <div class="example-actions"><button id="hr-live" class="btn btn-primary" type="button" onclick="submitHROnboarding()">Run live planning</button><button class="btn btn-secondary" type="button" onclick="resetWorkflowExample('hr')">Reset sample</button></div><p class="form-note">Live onboarding is disabled on the hosted public demo.</p>
       </div>
       <div id="hr-result"></div>
@@ -1085,6 +1105,36 @@ function describeError(error) {
     : error.message;
 }
 
+function compareExampleText() {
+  const lines = id => [...new Set(document.getElementById(id).value.split(/\r?\n/).map(x => x.trim()).filter(Boolean))];
+  const before = lines('comp-before'), after = lines('comp-after');
+  const added = after.filter(x => !before.includes(x));
+  const removed = before.filter(x => !after.includes(x));
+  const out = document.getElementById('comp-example-result');
+  out.textContent = `Unique lines added: ${added.length ? added.join('; ') : 'None'}. Unique lines removed: ${removed.length ? removed.join('; ') : 'None'}.`;
+}
+
+function previewAccessPlan() {
+  const selected = [['hr-example-email', 'Email'], ['hr-example-calendar', 'Calendar'], ['hr-example-design', 'Design tools'], ['hr-example-crm', 'CRM']].filter(([id]) => document.getElementById(id).checked).map(([,name]) => name);
+  document.getElementById('hr-example-result').textContent = selected.length
+    ? `Review requested access: ${selected.join(', ')}. Manager and system owner approval required before any provisioning.`
+    : 'Select at least one system to preview an access plan.';
+}
+
+const ALTERNATE_EXAMPLES = {
+  leads: {'lead-company':'Northwind Metrics', 'lead-name':'Mia Example', 'lead-email':'mia@example.com', 'lead-message':'We are exploring ways to report on our sales pipeline. What information would you need before recommending a solution?', 'lead-source':'referral'},
+  emails: {'email-sender':'sam@example.com', 'email-sender-name':'Sam Example', 'email-subject':'Help accessing the dashboard', 'email-body':'Hello, I cannot access the dashboard after signing in. Could your support team help?'},
+  meetings: {'meeting-title':'Pilot launch planning', 'meeting-attendees':'Mia, Sam', 'meeting-duration':'20', 'meeting-transcript':'Mia: We agreed to run a small pilot with the sales team. Sam: I will prepare the onboarding guide by Thursday. Mia: I will confirm who can join the pilot. Sam: We are waiting for access to the test environment.'}
+};
+function loadWorkflowScenario(page, variant) {
+  if (variant !== 'alternate') return resetWorkflowExample(page);
+  const fields = ALTERNATE_EXAMPLES[page];
+  if (!fields) return;
+  Object.entries(fields).forEach(([id, value]) => { document.getElementById(id).value = value; });
+  const resultId = {leads:'lead-result', emails:'email-result', meetings:'meeting-result'}[page];
+  document.getElementById(resultId).innerHTML = '';
+}
+
 function scoreColor(score) {
   if (!score) return 'badge-info';
   const s = score.toUpperCase();
@@ -1101,8 +1151,20 @@ const WORKFLOW_EXAMPLES = {
 };
 
 function resetWorkflowExample(page) {
+  const selector = document.getElementById(page + '-scenario');
+  if (selector) selector.value = 'default';
   const fields = WORKFLOW_EXAMPLES[page] || {};
   Object.entries(fields).forEach(([id, value]) => { document.getElementById(id).value = value; });
+  if (page === 'competitors') {
+    document.getElementById('comp-before').value = 'Dashboard analytics\nWeekly reports';
+    document.getElementById('comp-after').value = 'Dashboard analytics\nWeekly reports\nCSV export';
+    document.getElementById('comp-example-result').textContent = '';
+  }
+  if (page === 'hr') {
+    ['hr-example-email', 'hr-example-calendar', 'hr-example-design'].forEach(id => { document.getElementById(id).checked = true; });
+    document.getElementById('hr-example-crm').checked = false;
+    document.getElementById('hr-example-result').textContent = '';
+  }
   const today = new Date().toISOString().slice(0, 10);
   const dateField = {meetings:'meeting-date', crm:'crm-date', competitors:'comp-date'}[page];
   if (dateField) document.getElementById(dateField).value = today;
@@ -1222,6 +1284,9 @@ async function analyzeMeeting() {
       })
     });
     const d = await readResponse(res);
+    if (d.completed !== true) throw new Error('Meeting analysis did not complete. Please retry.');
+    const tasks = Array.isArray(d.action_items) ? d.action_items : [];
+    const taskMarkup = tasks.length ? `<ul>${tasks.map(item => `<li><strong>${item.task || 'Task not specified'}</strong> — Owner: ${item.owner || 'Not specified'}; Deadline: ${item.deadline || 'Not specified'}</li>`).join('')}</ul>` : '<p>No action items identified.</p>';
     document.getElementById('meeting-result').innerHTML = `
       <div class="result-card">
         <div class="result-header">
@@ -1233,6 +1298,8 @@ async function analyzeMeeting() {
           <div class="result-item"><div class="result-label">Participants</div><div class="result-value">${d.participants_identified || '—'}</div></div>
         </div>
         <hr class="divider">
+        <div class="result-label">Action items to review</div>
+        <div class="result-text">${taskMarkup}</div>
         <div class="result-label">Summary</div>
         <div class="result-text">${d.summary || '—'}</div>
         <div style="margin-top:16px;">
