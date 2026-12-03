@@ -35,3 +35,19 @@ def test_onboarding_plan_requires_review_and_explains_exceptions():
 def test_invalid_role_does_not_run_onboarding():
     with TestClient(app) as client:
         assert client.post('/demo/onboarding-plan',json={'role':'admin','requested_systems':['crm']}).status_code == 422
+
+
+def test_planning_and_comparison_work_when_public_guard_is_enabled(monkeypatch):
+    from fastapi import FastAPI
+    from api.middleware.public_demo import PublicDemoMiddleware
+    from api.routers.demo_planning import router
+    monkeypatch.setenv('PUBLIC_DEMO', 'true')
+    demo = FastAPI()
+    demo.add_middleware(PublicDemoMiddleware)
+    demo.include_router(router)
+    with TestClient(demo) as client:
+        plan = client.post('/demo/onboarding-plan', json={'role':'sales','requested_systems':['crm']})
+        compare = client.post('/demo/competitor-compare', json={'before':{'features':[]},'after':{'features':['CSV export']}})
+    assert plan.status_code == compare.status_code == 200
+    assert plan.json()['recommendations'][0]['approver'] == 'CRM owner'
+    assert compare.json()['added_features'] == ['CSV export']
