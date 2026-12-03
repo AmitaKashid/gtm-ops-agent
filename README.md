@@ -2,10 +2,6 @@
 
 A demonstration workspace for lead analysis, email triage, meeting summaries, and CRM hygiene. A FastAPI service runs the workflows and serves a dashboard; a separate GitHub Pages copy can connect to the same service.
 
-- [Open the dashboard](https://gtm-ops-agent.onrender.com/)
-- [Open the GitHub Pages dashboard](https://amitakashid.github.io/gtm-ops-agent/)
-- [Deployment guide](DEPLOYMENT.md)
-
 ## Recruiter walkthrough
 
 1. Open the [public demo](https://gtm-ops-agent.onrender.com/) or [GitHub Pages](https://amitakashid.github.io/gtm-ops-agent/). Select **Explore the GTM flow**, change the fictional signals, and run a scenario. No sign-in or model-provider key is required; the hosted API may take time to wake up.
