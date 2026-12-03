@@ -1,0 +1,17 @@
+[
+ {"id":"demo-de-50", "event_type":"demo_request", "country":"DE", "employees":50, "customer":false, "opportunity":false, "expected":"sales"},
+ {"id":"demo-at-100", "event_type":"demo_request", "country":"AT", "employees":100, "customer":false, "opportunity":false, "expected":"sales"},
+ {"id":"demo-ch-51", "event_type":"demo_request", "country":"CH", "employees":51, "customer":false, "opportunity":false, "expected":"sales"},
+ {"id":"demo-small", "event_type":"demo_request", "country":"DE", "employees":49, "customer":false, "opportunity":false, "expected":"nurture"},
+ {"id":"pricing", "event_type":"pricing_view", "country":"DE", "employees":100, "customer":false, "opportunity":false, "expected":"nurture"},
+ {"id":"content", "event_type":"content_download", "country":"AT", "employees":60, "customer":false, "opportunity":false, "expected":"nurture"},
+ {"id":"customer", "event_type":"demo_request", "country":"DE", "employees":100, "customer":true, "opportunity":false, "expected":"customer_success"},
+ {"id":"unknown-customer", "event_type":"demo_request", "country":"DE", "employees":100, "customer":null, "opportunity":false, "expected":"review"},
+ {"id":"unknown-opportunity", "event_type":"demo_request", "country":"DE", "employees":100, "customer":false, "opportunity":null, "expected":"review"},
+ {"id":"owner", "event_type":"demo_request", "country":"DE", "employees":100, "customer":false, "opportunity":true, "owner":"Example owner", "expected":"existing_owner"},
+ {"id":"missing-owner", "event_type":"demo_request", "country":"DE", "employees":100, "customer":false, "opportunity":true, "expected":"review"},
+ {"id":"other-country", "event_type":"demo_request", "country":"OTHER", "employees":100, "customer":false, "opportunity":false, "expected":"review"},
+ {"id":"missing-size", "event_type":"demo_request", "country":"DE", "employees":null, "customer":false, "opportunity":false, "expected":"review"},
+ {"id":"missing-domain", "event_type":"demo_request", "country":"DE", "employees":100, "customer":false, "opportunity":false, "domain":null, "expected":"review"},
+ {"id":"old", "event_type":"demo_request", "country":"DE", "employees":100, "customer":false, "opportunity":false, "occurred_at":"2026-11-25T12:00:00Z", "expected":"review"}
+]

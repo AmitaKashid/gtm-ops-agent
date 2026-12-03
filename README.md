@@ -57,3 +57,7 @@ The [CRM rule evaluation](evaluation/CRM_RULES_BENCHMARK.md) records a reproduci
 ## Licensing
 
 See [LICENSE](LICENSE) for license terms and notices.
+
+### Inbound routing preview and research
+
+The signed-in workspace includes a fictional-data inbound routing preview. It proposes a route and explains the rule; it does not verify inputs, persist results, send messages, update a CRM or deduplicate across requests. Run `python -m benchmarks.inbound.run` for the reproducible synthetic demonstration. See [GTM engine research and roadmap](docs/GTM_ENGINE_RESEARCH.md) for the architecture choices, limitations and next milestones.
