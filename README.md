@@ -23,7 +23,7 @@ The routing policy makes a proposal; it does not persist event IDs across reques
 
 ## Try the demo
 
-Lead, email and meeting pages open with editable fictional inputs. Each workflow has a prepared example outcome labeled as an illustration; viewing it makes no AI or external call and does not reflect edits. Live AI analysis requires a working configured provider. The CRM sample scan uses the rule-based API. Live competitor scanning and onboarding are unavailable in the hosted public demo.
+Lead, email and meeting pages offer selectable, editable fictional examples. Live analysis uses the configured model and shows actual returned results; meeting results include extracted tasks, owners and deadlines. Prepared outcomes are illustrations and do not reflect edits. The CRM sample scan uses rule-based analysis. Competitor text comparison and an onboarding access checklist are interactive examples; live website scanning and onboarding remain disabled in the hosted public demo.
 
 Use fictional information only. Review generated output before relying on it. The free service may take a minute to wake after inactivity, and usage may be limited.
 
@@ -33,8 +33,8 @@ Use fictional information only. Review generated output before relying on it. Th
 | Email triage | Classifies manually entered email content and may draft a reply. It does not send the reply. |
 | Meeting intelligence | Analyzes a pasted transcript and prepares a summary and action items. It does not create tasks in external systems by itself. |
 | CRM hygiene | Scans sample deals supplied by the dashboard using deterministic rules. It does not connect the demo to a CRM. |
-| Competitor intelligence | Disabled in the public demo. |
-| HR onboarding | Disabled in the public demo. Provisioning is disabled until authenticated approval is implemented. |
+| Competitor intelligence | Compare editable example text locally in the browser; live website scanning is disabled. |
+| HR onboarding | Preview a checklist based on selected systems; live onboarding and provisioning are disabled. |
 
 The demo is not a production system: there is no user authentication or tenant isolation, the request limit is in memory, and external provider access can fail or run out of quota. Do not submit personal, confidential, or customer information.
 
@@ -64,6 +64,14 @@ Open `http://127.0.0.1:8010/` for the dashboard, `/docs` for the API reference, 
 ```
 
 The [3 December 2026 CI run](https://github.com/AmitaKashid/gtm-ops-agent/actions/runs/47214399478) on commit `2f59af9` passed 187 tests, including PostgreSQL-backed checks. Automated tests include mocked providers; a passing test suite alone does not establish that external services are configured or that generated content is accurate.
+
+To measure meeting action extraction against five synthetic development cases after deploying the reliability patch, run:
+
+```cmd
+.venv\Scripts\python.exe -m evaluation.meeting_actions --api-base https://gtm-ops-agent.onrender.com --output meeting-evaluation.json
+```
+
+This reports strict lexical task, owner, and deadline matches and separately counts unavailable runs. A correct paraphrase can fail the lexical check; five synthetic cases do not establish production accuracy. The command calls the configured model and results may vary. Do not publish claims until a run has been reviewed.
 
 The [sandbox validation](evaluation/SANDBOX_VALIDATION.md) checks 648 combinations of fictional inputs against an explicit decision table. The [CRM rule evaluation](evaluation/CRM_RULES_BENCHMARK.md) records a reproducible before-and-after experiment on 32 synthetic edge cases. Its limitations and raw results are included; the numbers are not estimates of real-world accuracy.
 
