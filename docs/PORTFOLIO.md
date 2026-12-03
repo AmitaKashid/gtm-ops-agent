@@ -42,3 +42,16 @@ The [CRM experiment](../evaluation/CRM_RULES_BENCHMARK.md) provides methodology,
 > Developed an organization-scoped GTM operations prototype with explainable inbound routing and CRM hygiene checks; evaluated a CRM rule revision on 32 synthetic edge cases, improving exact issue-set matches from 25 to 32. [Project repository](https://github.com/AmitaKashid/gtm-ops-agent)
 
 Describe the cases as synthetic and authored alongside the changes when discussing the result. Review and adapt the wording to accurately reflect your own contribution and be prepared to explain the implementation and evaluation.
+
+## Durable routing ledger (optional preview)
+
+An optional, disabled-by-default workspace feature records a minimal decision
+fingerprint in PostgreSQL. It reuses the first result for the same organization
+and event key, rejects a changed payload with that key, and bounds storage at
+1,000 events per organization. A transaction lock and a unique index protect
+concurrent inserts. The raw input and owner name are not stored, although a
+fingerprint is not anonymous. See [operations](../workspace_db/OPERATIONS.md)
+for required migrations, grants, safeguards and limitations. It does not
+perform external actions, provide a queue, or establish exactly-once delivery.
+Real PostgreSQL and hosted verification are required before claiming that it
+has been deployed or measured.

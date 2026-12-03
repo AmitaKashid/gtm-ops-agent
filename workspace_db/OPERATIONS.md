@@ -103,3 +103,40 @@ scan them. A scan processes at most 100 stored deals, returns results without
 storing them, and sends no notifications. Deal editing, deletion, external CRM
 sync, scan history, and user invitations are not implemented. Use fictional data
 only in this hosted preview; it is not an enterprise production deployment.
+
+## Routing ledger preview (migration 005)
+
+The ledger is off unless `WORKSPACE_ROUTING_LEDGER_ENABLED=true`. It uses the
+existing tenant-protected `workspace_workflow_runs` table. Migration 005 adds an
+optional event key, a fingerprint and decision fields, and a partial unique
+index over organization, workflow and event key. The runtime grant script adds
+`SELECT, INSERT` on this table to the existing restricted workspace role; it
+does not grant `UPDATE` or `DELETE`. Apply the migration and grants to a
+separate verification database first; test role safety and row security there.
+A production rollout requires a verified backup and an explicitly authorized
+migration and grant on the live database. Keep the owner URL out of the web
+service. Do not enable the flag until the migration and restricted-role grants
+are confirmed and the new deployment is healthy.
+
+Every request is authorized for the organization inside its transaction. A
+per-organization transaction lock and unique index prevent the same key from
+creating multiple rows under concurrent application requests. An identical
+replay returns the original decision and evaluation time; the same key with
+different facts returns HTTP 409. This is a decision ledger, not an outbound
+queue: no CRM write, message, connector, distributed transaction or exactly-once
+external delivery is implemented. Historical results reflect the policy and
+server time used for the first decision.
+
+The ledger stores a SHA-256 fingerprint, decision, event key, policy version
+and timestamps, not the raw facts or owner name. A hash can still be
+pseudonymous and may be guessable; it is not anonymization. Use fictional data
+only. The preview has a 1,000-row cap per organization and no self-service
+retention or deletion process. It is not production-ready or a GDPR compliance
+claim. Operational cleanup, retention, actor audit, retry expiry and downstream
+idempotency remain future work.
+
+Run `tests/test_routing_ledger_postgres.py` against an **isolated disposable
+PostgreSQL test database** with permission to create schemas and roles. It
+creates and drops a uniquely named schema and role. It tests 12 concurrent
+requests, input conflicts, membership denial and row security; do not point it
+at the hosted database. A skipped test is not a passing database result.
