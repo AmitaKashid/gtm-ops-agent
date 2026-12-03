@@ -23,7 +23,7 @@
         "url": "http://api:8000/meetings/analyze",
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={\n  \"meeting_title\": \"{{ $('Webhook').item.json.body.meeting_title }}\",\n  \"meeting_date\": \"{{ $('Webhook').item.json.body.meeting_date }}\",\n  \"attendees\": \"{{ $('Webhook').item.json.body.attendees }}\",\n  \"transcript\": \"{{ $('Webhook').item.json.body.transcript }}\",\n  \"duration_minutes\": \"{{ $('Webhook').item.json.body.duration_minutes }}\"\n}",
+        "jsonBody": "={{ { meeting_title: $json.body.meeting_title, meeting_date: $json.body.meeting_date, attendees: $json.body.attendees, transcript: $json.body.transcript, duration_minutes: $json.body.duration_minutes } }}",
         "options": {}
       },
       "type": "n8n-nodes-base.httpRequest",

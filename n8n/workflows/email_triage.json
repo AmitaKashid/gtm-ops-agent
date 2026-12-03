@@ -23,7 +23,7 @@
         "url": "http://api:8000/emails/triage",
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={\n  \"sender_email\": \"{{ $('Webhook').item.json.body.sender_email }}\",\n  \"sender_name\": \"{{ $('Webhook').item.json.body.sender_name }}\",\n  \"subject\": \"{{ $('Webhook').item.json.body.subject }}\",\n  \"body\": \"{{ $('Webhook').item.json.body.body }}\",\n  \"received_at\": \"{{ $('Webhook').item.json.body.received_at }}\"\n}",
+        "jsonBody": "={{ { sender_email: $json.body.sender_email, sender_name: $json.body.sender_name, subject: $json.body.subject, body: $json.body.body, received_at: $json.body.received_at } }}",
         "options": {}
       },
       "type": "n8n-nodes-base.httpRequest",
@@ -52,6 +52,16 @@
               "operator": {
                 "type": "string",
                 "operation": "notEquals"
+              }
+            },
+            {
+              "id": "require-completed",
+              "leftValue": "={{ $json.completed }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
               }
             }
           ],

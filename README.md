@@ -77,6 +77,8 @@ The [sandbox validation](evaluation/SANDBOX_VALIDATION.md) checks 648 combinatio
 
 ## n8n workflows
 
+See the [workflow status and limitations](docs/N8N_STATUS.md) for what has and has not been verified.
+
 `n8n/workflows/` contains inactive workflow exports; importing, configuring and publishing a workflow is required to run it. A local n8n HubSpot inventory and a separate CLI review were run on three operator-reported test-account deals. The [n8n-to-GTM bridge](docs/N8N_HUBSPOT_BRIDGE.md) is disabled by default; the operator reported a local manual test using a HubSpot test account. A scheduled run has not been verified. A published local workflow runs only while its host and n8n are running. It does not update the public demo or write to HubSpot. See the [integration guide](docs/HUBSPOT_READ_ONLY.md).
 
 ## Licensing

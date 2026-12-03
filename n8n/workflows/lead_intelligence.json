@@ -23,7 +23,7 @@
         "url": "http://api:8000/leads/analyze",
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={\n  \"company_name\": \"{{ $('Webhook').item.json.body.company_name }}\",\n  \"contact_name\": \"{{ $('Webhook').item.json.body.contact_name }}\",\n  \"contact_email\": \"{{ $('Webhook').item.json.body.contact_email }}\",\n  \"message\": \"{{ $('Webhook').item.json.body.message }}\",\n  \"source\": \"{{ $('Webhook').item.json.body.source }}\"\n}",
+        "jsonBody": "={{ { company_name: $json.body.company_name, contact_name: $json.body.contact_name, contact_email: $json.body.contact_email, message: $json.body.message, source: $json.body.source } }}",
         "options": {}
       },
       "type": "n8n-nodes-base.httpRequest",
@@ -52,6 +52,16 @@
               "operator": {
                 "type": "string",
                 "operation": "notEquals"
+              }
+            },
+            {
+              "id": "require-completed",
+              "leftValue": "={{ $json.completed }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
               }
             }
           ],
