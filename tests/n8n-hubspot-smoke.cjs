@@ -1,0 +1,14 @@
+const fs=require('node:fs'), assert=require('node:assert/strict');
+const flow=JSON.parse(fs.readFileSync('n8n/workflows/hubspot_readonly_inventory.json','utf8'));
+const code=flow.nodes.find(node=>node.name==='Summarize field coverage').parameters.jsCode;
+const execute=new Function('$input',code);
+const wrap=json=>({first:()=>({json})});
+const output=execute(wrap({results:[{properties:{dealstage:'open',amount:'0',hubspot_owner_id:'private-id'}},{properties:{}}],paging:{next:{after:'123'}}}));
+assert.equal(output[0].json.deals_read,2);
+assert.equal(output[0].json.amount_returned,1);
+assert.equal(output[0].json.owner_returned,1);
+assert.equal(output[0].json.truncated,true);
+assert(!JSON.stringify(output).includes('private-id'));
+assert.throws(()=>execute(wrap({results:[{}]})),/Invalid HubSpot deal/);
+assert.throws(()=>execute(wrap({results:Array(101).fill({properties:{}})})),/Invalid HubSpot response/);
+console.log('n8n HubSpot aggregation checks passed (no n8n instance or HubSpot calls).');

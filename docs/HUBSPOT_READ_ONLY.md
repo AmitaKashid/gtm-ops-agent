@@ -40,3 +40,9 @@ Start with **one** controlled workflow: a schedule or manual trigger reads ficti
 ## Next evidence
 
 Measure against a fixed, reviewed fictional dataset: number of deals read, API requests, failures, field coverage, percentage explicitly marked unknown, retries and scan duration. Keep mock tests separate from real HubSpot integration results. Compare with a baseline only on the same records, and avoid claims about time saved or sales outcomes without an actual study.
+
+## Optional n8n workflow
+
+`n8n/workflows/hubspot_readonly_inventory.json` is an importable **draft** with a manual trigger and a daily 09:00 Europe/Berlin schedule. It requests the first 100 deals and shows aggregate field coverage in the execution result; `truncated` indicates another page. It does not write to HubSpot or send a notification. Unlike the CLI it does not paginate or retry.
+
+To activate after creating a fictional test account: start your own n8n instance, import the JSON file, create a **Bearer Auth** credential containing the test-account service key, select it in **Read test deals**, and run the manual trigger. Inspect the result, then publish the workflow and confirm a scheduled execution in n8n. The schedule runs only while the n8n instance is running. The workflow is not live merely because the JSON is committed. n8n execution history may retain the raw HubSpot response; use fictional data and configure access and retention before using any real data. The JSON has not been tested in a live n8n instance in this change.
