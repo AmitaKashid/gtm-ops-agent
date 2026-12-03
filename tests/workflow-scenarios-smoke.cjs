@@ -9,8 +9,6 @@ const fetch = async (url, opts) => {calls.push({url,opts});return {ok:true,json:
 const c = vm.createContext({document,window:{GTM_API_URL:'https://demo.example/'},location:{hostname:'amitakashid.github.io',origin:'https://amitakashid.github.io'},fetch,Date,console,alert(){}});
 vm.runInContext(script,c);
 (async()=>{
-  assert.equal(el('competitor-live').disabled,true);
-  assert.equal(el('hr-live').disabled,true);
   const deals = c.sampleDealsForDate('2026-01-10');
   assert.equal(deals.length,3);
   assert.equal(deals[0].last_contact_date,'2025-12-20');
@@ -35,6 +33,6 @@ vm.runInContext(script,c);
   c.resetWorkflowExample('meetings');
   assert.match(el('meeting-transcript').value,/dashboard/);
   c.resetWorkflowExample('hr');
-  assert.match(el('hr-request').value,/fictional/);
+  assert.equal(el('hr-role').value,'design');
   console.log('Default scenarios, reset, hosted availability and CRM date boundaries passed');
 })().catch(err=>{console.error(err);process.exit(1)});

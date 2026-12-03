@@ -670,7 +670,7 @@
           <button class="task-card" type="button" onclick="showPage('crm')"><span class="task-icon">▤</span><strong>Review sample deals</strong><span>Explore a scan for stale and incomplete deals.</span><small>CRM HYGIENE</small></button>
         </div>
       </section>
-      <div class="availability-note"><strong>More workflows</strong><span>Competitor monitoring and HR onboarding are unavailable in the public demo.</span></div>
+      <div class="availability-note"><strong>More workflows</strong><span>Compare supplied competitor snapshots and create a review-only access plan.</span></div>
     </div>
 
     <div class="page" id="page-sandbox">
@@ -871,22 +871,23 @@
     <div class="page" id="page-competitors">
       <div class="card">
         <div class="card-title">🔍 Competitor Intelligence Scan</div>
-        <p style="color:var(--text-muted);font-size:13px;margin-bottom:20px;">Live website scanning is unavailable in the public demo. Explore the fictional prepared example below.</p>
+        <p style="color:var(--text-muted);font-size:13px;margin-bottom:20px;">Compare two supplied product snapshots to see changes. Add fictional features and optional monthly prices below.</p>
         <div class="form-group"><label for="comp-before">Earlier product description</label><textarea id="comp-before" rows="3">Dashboard analytics
 Weekly reports</textarea></div>
         <div class="form-group"><label for="comp-after">Updated product description</label><textarea id="comp-after" rows="3">Dashboard analytics
 Weekly reports
 CSV export</textarea></div>
-        <button class="btn btn-secondary" type="button" onclick="compareExampleText()">Compare example text</button>
-        <p class="form-note">Editable text comparison; no website is accessed and no significance is inferred.</p>
+        <div class="grid-2"><div class="form-group"><label for="comp-old-price">Earlier monthly price (€)</label><input id="comp-old-price" type="number" min="0" value="99"></div><div class="form-group"><label for="comp-new-price">Updated monthly price (€)</label><input id="comp-new-price" type="number" min="0" value="119"></div></div>
+        <button class="btn btn-primary" type="button" onclick="compareExampleText()">Compare snapshots</button>
+        <p class="form-note">One feature per line. This analysis uses your input; it does not fetch or verify a website.</p>
         <div id="comp-example-result" aria-live="polite"></div>
         <div class="form-group">
           <label for="comp-date">Report Date</label>
           <input type="text" id="comp-date" placeholder="e.g. 2026-05-28">
         </div>
-        <p style="color:var(--text-muted);font-size:12px;margin-bottom:16px;">The public demo does not run website scans.</p>
+        <p style="color:var(--text-muted);font-size:12px;margin-bottom:16px;">The comparison works with submitted snapshots; it does not scan websites.</p>
         <details class="example-result"><summary>What might this example produce?</summary><p><strong>Competitor example.</strong> Fictional before: dashboards only. Fictional after: dashboards plus CSV export. A reviewer could assess whether this change matters. No website is scanned here.</p><p>This is a prewritten illustration for the default sample, not the result of your edits. No AI, CRM connection, or external action is used to show it.</p></details>
-        <div class="example-actions"><button id="competitor-live" class="btn btn-primary" type="button" onclick="scanCompetitors()">Run live scan</button><button class="btn btn-secondary" type="button" onclick="resetWorkflowExample('competitors')">Reset sample</button></div><p class="form-note">Live scanning is disabled on the hosted public demo.</p>
+        <div class="example-actions"><button class="btn btn-secondary" type="button" onclick="resetWorkflowExample('competitors')">Reset sample</button></div>
       </div>
       <div id="comp-result"></div>
     </div>
@@ -895,11 +896,8 @@ CSV export</textarea></div>
     <div class="page" id="page-hr">
       <div class="card">
         <div class="card-title">👤 HR Onboarding Request</div>
-        <p style="color:var(--text-muted);font-size:13px;margin-bottom:20px;">This workflow is unavailable in the public demo. Do not enter personal information.</p>
-        <div class="form-group">
-          <label for="hr-request">Onboarding Request *</label>
-          <textarea id="hr-request" placeholder="Describe a fictional onboarding request" style="min-height:100px;">Onboard a fictional product designer in Berlin next Monday. Prepare an access plan for email, calendar and design tools.</textarea>
-        </div>
+        <p style="color:var(--text-muted);font-size:13px;margin-bottom:20px;">Choose a fictional role and requested systems to generate a review-only plan.</p>
+        <div class="form-group"><label for="hr-role">Role</label><select id="hr-role"><option value="design">Designer</option><option value="sales">Sales</option><option value="engineering">Engineering</option><option value="operations">Operations</option></select></div>
         <div style="background:var(--accent-dim);border:1px solid rgba(0,151,117,0.2);border-radius:8px;padding:12px 16px;margin-bottom:16px;font-size:12px;color:var(--accent);">
           Provisioning is disabled until authenticated approval is implemented.
         </div>
@@ -908,12 +906,13 @@ CSV export</textarea></div>
           <label><input id="hr-example-calendar" type="checkbox" checked> Calendar</label>
           <label><input id="hr-example-design" type="checkbox" checked> Design tools</label>
           <label><input id="hr-example-crm" type="checkbox"> CRM</label>
+          <label><input id="hr-example-code" type="checkbox"> Code repository</label>
         </fieldset>
-        <button class="btn btn-secondary" type="button" onclick="previewAccessPlan()">Preview access plan</button>
-        <p class="form-note">This checklist uses the selections above; it does not interpret the request or create accounts.</p>
+        <button class="btn btn-primary" type="button" onclick="previewAccessPlan()">Generate review plan</button>
+        <p class="form-note">The plan compares the selected systems with an example role baseline. No approval is sent and no account is created.</p>
         <div id="hr-example-result" aria-live="polite"></div>
         <details class="example-result"><summary>What might this example produce?</summary><p><strong>Onboarding example.</strong> A fictional access plan might list email, calendar and a design tool for human review. No accounts are created and no approval request is sent.</p><p>This is a prewritten illustration for the default sample, not the result of your edits. No AI, CRM connection, or external action is used to show it.</p></details>
-        <div class="example-actions"><button id="hr-live" class="btn btn-primary" type="button" onclick="submitHROnboarding()">Run live planning</button><button class="btn btn-secondary" type="button" onclick="resetWorkflowExample('hr')">Reset sample</button></div><p class="form-note">Live onboarding is disabled on the hosted public demo.</p>
+        <div class="example-actions"><button class="btn btn-secondary" type="button" onclick="resetWorkflowExample('hr')">Reset sample</button></div><p class="form-note">Account provisioning is not enabled.</p>
       </div>
       <div id="hr-result"></div>
     </div>
@@ -959,8 +958,8 @@ function showPage(page) {
     emails: ['Email Triage', 'Classify an email and prepare a reply'],
     meetings: ['Meeting Intelligence', 'Summarize a transcript and identify action items'],
     crm: ['CRM Hygiene', 'Scan and flag stale or incomplete deals'],
-    competitors: ['Competitor Intelligence', 'Monitor competitor activity weekly'],
-    hr: ['HR Onboarding', 'Natural language employee provisioning']
+    competitors: ['Competitor Intelligence', 'Compare supplied product snapshots'],
+    hr: ['HR Onboarding', 'Prepare a review-only access plan']
   };
 
   document.getElementById('pageTitle').textContent = titles[page][0];
@@ -1110,20 +1109,26 @@ function describeError(error) {
     : error.message;
 }
 
-function compareExampleText() {
-  const lines = id => [...new Set(document.getElementById(id).value.split(/\r?\n/).map(x => x.trim()).filter(Boolean))];
-  const before = lines('comp-before'), after = lines('comp-after');
-  const added = after.filter(x => !before.includes(x));
-  const removed = before.filter(x => !after.includes(x));
-  const out = document.getElementById('comp-example-result');
-  out.textContent = `Unique lines added: ${added.length ? added.join('; ') : 'None'}. Unique lines removed: ${removed.length ? removed.join('; ') : 'None'}.`;
+async function compareExampleText() {
+  const lines = id => document.getElementById(id).value.split(/\r?\n/).map(x => x.trim()).filter(Boolean);
+  const price = id => {const value = document.getElementById(id).value.trim(); return value ? Number(value) : null;};
+  showLoading('comp-example-result');
+  try {
+    const response = await fetch(API_URL + '/demo/competitor-compare', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({before:{features:lines('comp-before'), monthly_price_eur:price('comp-old-price')}, after:{features:lines('comp-after'), monthly_price_eur:price('comp-new-price')}})});
+    const d = await readResponse(response);
+    document.getElementById('comp-example-result').innerHTML = `<div class="result-card"><strong>Added</strong><p>${d.added_features.join(', ') || 'None'}</p><strong>Removed</strong><p>${d.removed_features.join(', ') || 'None'}</p><strong>Unchanged</strong><p>${d.unchanged_features.join(', ') || 'None'}</p><strong>Monthly price change</strong><p>${d.price_change_eur == null ? 'Not available' : '€' + d.price_change_eur + (d.price_change_percent == null ? '' : ' (' + d.price_change_percent + '%)')}</p><p>${d.note}</p></div>`;
+  } catch (error) { showError('comp-example-result', describeError(error)); }
 }
 
-function previewAccessPlan() {
-  const selected = [['hr-example-email', 'Email'], ['hr-example-calendar', 'Calendar'], ['hr-example-design', 'Design tools'], ['hr-example-crm', 'CRM']].filter(([id]) => document.getElementById(id).checked).map(([,name]) => name);
-  document.getElementById('hr-example-result').textContent = selected.length
-    ? `Review requested access: ${selected.join(', ')}. Manager and system owner approval required before any provisioning.`
-    : 'Select at least one system to preview an access plan.';
+async function previewAccessPlan() {
+  const selected = [['hr-example-email','email'],['hr-example-calendar','calendar'],['hr-example-design','design'],['hr-example-crm','crm'],['hr-example-code','code']].filter(([id]) => document.getElementById(id).checked).map(([,name]) => name);
+  showLoading('hr-example-result');
+  try {
+    const response = await fetch(API_URL + '/demo/onboarding-plan', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({role:document.getElementById('hr-role').value, requested_systems:selected})});
+    const d = await readResponse(response);
+    const rows = d.recommendations.map(item => `<li><strong>${item.system}</strong>: ${item.reason} Review by ${item.approver}.</li>`).join('');
+    document.getElementById('hr-example-result').innerHTML = `<div class="result-card"><strong>Review required</strong><ul>${rows || '<li>No systems requested.</li>'}</ul><p>Baseline systems not requested: ${d.baseline_not_requested.join(', ') || 'None'}</p><p>${d.note}</p></div>`;
+  } catch (error) { showError('hr-example-result', describeError(error)); }
 }
 
 const ALTERNATE_EXAMPLES = {
@@ -1152,7 +1157,7 @@ const WORKFLOW_EXAMPLES = {
   leads: {'lead-company':'Example Analytics', 'lead-name':'Alex Example', 'lead-email':'alex@example.com', 'lead-message':'Our sales team wants to understand our pipeline. Could we arrange a product demo?', 'lead-source':'website'},
   emails: {'email-sender':'alex@example.com', 'email-sender-name':'Alex Example', 'email-subject':'Question about your analytics platform', 'email-body':'Hello, our sales team is looking for a way to review our pipeline. Could we arrange a product demo?'},
   meetings: {'meeting-title':'Sales dashboard planning', 'meeting-attendees':'Alex, Sam', 'meeting-duration':'15', 'meeting-transcript':'Alex: We need a sales dashboard. Sam: I will prepare a draft design by Friday. Alex: I will provide sample sales data by Wednesday. We agreed to review the design next week.'},
-  hr: {'hr-request':'Onboard a fictional product designer in Berlin next Monday. Prepare an access plan for email, calendar and design tools.'}
+  hr: {}
 };
 
 function resetWorkflowExample(page) {
@@ -1163,7 +1168,9 @@ function resetWorkflowExample(page) {
   if (page === 'competitors') {
     document.getElementById('comp-before').value = 'Dashboard analytics\nWeekly reports';
     document.getElementById('comp-after').value = 'Dashboard analytics\nWeekly reports\nCSV export';
-    document.getElementById('comp-example-result').textContent = '';
+    document.getElementById('comp-example-result').innerHTML = '';
+    document.getElementById('comp-old-price').value = '99';
+    document.getElementById('comp-new-price').value = '119';
   }
   if (page === 'crm') {
     document.getElementById('crm-date').value = new Date().toISOString().slice(0, 10);
@@ -1172,7 +1179,9 @@ function resetWorkflowExample(page) {
   if (page === 'hr') {
     ['hr-example-email', 'hr-example-calendar', 'hr-example-design'].forEach(id => { document.getElementById(id).checked = true; });
     document.getElementById('hr-example-crm').checked = false;
-    document.getElementById('hr-example-result').textContent = '';
+    document.getElementById('hr-example-code').checked = false;
+    document.getElementById('hr-role').value = 'design';
+    document.getElementById('hr-example-result').innerHTML = '';
   }
   const today = new Date().toISOString().slice(0, 10);
   const dateField = {meetings:'meeting-date', crm:'crm-date', competitors:'comp-date'}[page];
@@ -1367,83 +1376,6 @@ async function scanCRM() {
   } catch(e) { showError('crm-result', describeError(e)); }
 }
 
-async function scanCompetitors() {
-  showLoading('comp-result');
-  const today = document.getElementById('comp-date').value || new Date().toISOString().split('T')[0];
-  try {
-    const res = await fetch(API_URL + '/competitors/analyze', {
-      method: 'POST',
-      headers: {'Content-Type': 'application/json'},
-      body: JSON.stringify({
-        competitors: [
-          {name:'Example Corp',url:'https://example.com'},
-          {name:'HTTPBin',url:'https://httpbin.org'}
-        ],
-        report_date: today
-      })
-    });
-    const d = await readResponse(res);
-    document.getElementById('comp-result').innerHTML = `
-      <div class="result-card">
-        <div class="result-header">
-          <span style="font-weight:700;font-size:16px;">🔍 Competitor Scan Complete</span>
-          <span class="badge badge-info">${today}</span>
-        </div>
-        <div class="result-grid">
-          <div class="result-item"><div class="result-label">Scraped</div><div class="result-value">${d.successful_scrapes || 0}</div></div>
-          <div class="result-item"><div class="result-label">Failed</div><div class="result-value">${d.failed_scrapes || 0}</div></div>
-          <div class="result-item"><div class="result-label">Changes Found</div><div class="result-value">${d.total_changes_found || 0}</div></div>
-        </div>
-        <hr class="divider">
-        <div class="result-label">Report Summary</div>
-        <div class="result-text">${d.report_summary || d.slack_report || '—'}</div>
-      </div>`;
-  } catch(e) { showError('comp-result', describeError(e)); }
-}
-
-async function submitHROnboarding() {
-  const request = document.getElementById('hr-request').value.trim();
-  if (!request) return alert('Please enter an onboarding request');
-  showLoading('hr-result');
-  try {
-    const res = await fetch(API_URL + '/hr/onboard', {
-      method: 'POST',
-      headers: {'Content-Type': 'application/json'},
-      body: JSON.stringify({onboarding_request: request})
-    });
-    const d = await readResponse(res);
-    document.getElementById('hr-result').innerHTML = `
-      <div class="result-card">
-        <div class="result-header">
-          <span style="font-weight:700;font-size:16px;">👤 ${d.employee_name || 'Employee'}</span>
-          <span class="badge ${d.approval_sent ? 'badge-success' : 'badge-medium'}">${d.approval_sent ? 'Approval Sent' : 'Pending'}</span>
-        </div>
-        <div class="result-grid">
-          <div class="result-item"><div class="result-label">Role</div><div class="result-value">${d.role || '—'}</div></div>
-          <div class="result-item"><div class="result-label">Department</div><div class="result-value">${d.department || '—'}</div></div>
-          <div class="result-item"><div class="result-label">Start Date</div><div class="result-value">${d.start_date || '—'}</div></div>
-          <div class="result-item"><div class="result-label">Request ID</div><div class="result-value" style="font-family:'DM Mono',monospace;font-size:12px;">${d.request_id}</div></div>
-        </div>
-        <hr class="divider">
-        <div class="result-label">Systems to Provision</div>
-        <div class="tag-list">${(d.systems_to_provision || []).map(s => `<span class="tag">${s}</span>`).join('')}</div>
-        <div style="margin-top:16px;">
-          <div class="result-label">Slack Channels</div>
-          <div class="tag-list">${(d.slack_channels || []).map(c => `<span class="tag">${c}</span>`).join('')}</div>
-        </div>
-        <div style="margin-top:16px;">
-          <div class="result-label">Drive Folder</div>
-          <div class="result-text">${d.drive_folder_path || '—'}</div>
-        </div>
-        ${d.requires_github ? '<div style="margin-top:12px;padding:10px 14px;background:rgba(245,158,11,0.1);border:1px solid rgba(245,158,11,0.2);border-radius:8px;font-size:12px;color:#f59e0b;">⚠ GitHub: invitation will be sent, pending acceptance</div>' : ''}
-        ${d.requires_figma ? '<div style="margin-top:8px;padding:10px 14px;background:rgba(245,158,11,0.1);border:1px solid rgba(245,158,11,0.2);border-radius:8px;font-size:12px;color:#f59e0b;">⚠ Figma: manual admin invite required</div>' : ''}
-        <div style="margin-top:16px;padding:14px;background:var(--accent-dim);border:1px solid rgba(0,151,117,0.2);border-radius:8px;font-size:13px;color:var(--accent);">
-          ${d.approval_sent ? "Approval notification sent." : "No Slack approval notification was sent."} Approval is not verified by the API.
-        </div>
-      </div>`;
-  } catch(e) { showError('hr-result', describeError(e)); }
-}
-
 // Init
 document.addEventListener('DOMContentLoaded', () => {
   document.getElementById('apiUrlInput').value = API_URL;
@@ -1455,12 +1387,6 @@ document.addEventListener('DOMContentLoaded', () => {
   loadCRMDeals();
   document.getElementById('comp-date').value = today;
   document.getElementById('meeting-date').value = today;
-  // These routes are blocked by the hosted public service. Retain the local
-  // controls for separately configured development environments.
-  if (location.hostname.endsWith('.onrender.com') || location.hostname.endsWith('.github.io')) {
-    document.getElementById('competitor-live').disabled = true;
-    document.getElementById('hr-live').disabled = true;
-  }
 });
 </script>
 </body>

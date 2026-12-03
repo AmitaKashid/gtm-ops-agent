@@ -20,7 +20,7 @@ def test_workflow_forms_have_editable_fictional_examples_and_labeled_previews():
     assert page.select_one('#lead-company')['value'] == 'Example Analytics'
     assert page.select_one('#email-sender')['value'] == 'alex@example.com'
     assert 'dashboard' in page.select_one('#meeting-transcript').text.lower()
-    for field in ('lead-company', 'email-sender', 'meeting-transcript', 'crm-date', 'hr-request'):
+    for field in ('lead-company', 'email-sender', 'meeting-transcript', 'crm-date', 'hr-role'):
         assert page.select_one('label[for="%s"]' % field)
 
 

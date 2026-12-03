@@ -19,22 +19,22 @@ flowchart TD
   D --> F[Organization data in PostgreSQL]
 ```
 
-The routing policy makes a proposal; it does not persist event IDs across requests or take external actions. Other example workflows call an LLM provider and may be unavailable when its quota or configuration is exhausted. More detail: [engineering case study](docs/PORTFOLIO.md).
+The routing policy makes a proposal; it does not persist event IDs across requests or take external actions. Lead, email and meeting analysis call an LLM provider and may be unavailable when its quota or configuration is exhausted. More detail: [engineering case study](docs/PORTFOLIO.md).
 
 ## Try the demo
 
-Lead, email and meeting pages offer selectable, editable fictional examples. Live analysis uses the configured model and shows actual returned results; meeting results include extracted tasks, owners and deadlines. Prepared outcomes are illustrations and do not reflect edits. The CRM sample scan uses rule-based analysis. Competitor text comparison and an onboarding access checklist are interactive examples; live website scanning and onboarding remain disabled in the hosted public demo.
+Lead, email and meeting pages offer selectable, editable fictional examples. Live analysis uses the configured model and shows actual returned results; meeting results include extracted tasks, owners and deadlines. Prepared outcomes are illustrations and do not reflect edits. The CRM sample scan uses rule-based analysis. Competitor snapshot comparison and rule-based onboarding planning run through the API using the inputs you provide. External website scanning, approvals and provisioning remain disabled in the hosted public demo.
 
 Use fictional information only. Review generated output before relying on it. The free service may take a minute to wake after inactivity, and usage may be limited.
 
 | Workflow | Demo behavior |
 | --- | --- |
-| Lead analysis | Accepts manually entered details, generates a score and draft. Company research is model-generated; it is not verified web research. |
+| Lead analysis | Estimates follow-up priority and drafts a response using the submitted message. No external company research is performed; qualification requires verification. |
 | Email triage | Classifies manually entered email content and may draft a reply. It does not send the reply. |
 | Meeting intelligence | Analyzes a pasted transcript and prepares a summary and action items. It does not create tasks in external systems by itself. |
-| CRM hygiene | Scans sample deals supplied by the dashboard using deterministic rules. It does not connect the demo to a CRM. |
-| Competitor intelligence | Compare editable example text locally in the browser; live website scanning is disabled. |
-| HR onboarding | Preview a checklist based on selected systems; live onboarding and provisioning are disabled. |
+| CRM hygiene | Scans editable sample deals with deterministic rules and shows each deal, calculation and alert. The demo does not connect to a CRM. |
+| Competitor intelligence | Compare submitted feature and price snapshots; no website is fetched or verified. |
+| HR onboarding | Generate a role-baseline access plan for review; no approval is sent and no access is granted. |
 
 The demo is not a production system: there is no user authentication or tenant isolation, the request limit is in memory, and external provider access can fail or run out of quota. Do not submit personal, confidential, or customer information.
 
