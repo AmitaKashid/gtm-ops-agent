@@ -142,6 +142,8 @@ def parse_classification_response(response_text: str) -> dict:
                 "REASONING:", ""
             ).strip()
 
+    if result["classification"] == "UNKNOWN":
+        raise ValueError("Email classification missing or unknown")
     return result
 
 

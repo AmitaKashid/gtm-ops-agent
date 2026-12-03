@@ -80,3 +80,16 @@ def test_email_provider_failure_does_not_invent_response(monkeypatch, failing):
     assert data['completed'] is False
     assert data['error'] and 'private provider details' not in data['error']
     assert data['draft_reply_body'] is None
+
+
+@pytest.mark.parametrize('bad', ['nothing useful', 'SCORE: MAYBE\nIS_QUALIFIED: true', 'SCORE: HIGH\nIS_QUALIFIED: perhaps'])
+def test_invalid_lead_score_is_not_silently_guessed(bad):
+    score = importlib.import_module('agents.lead_intelligence.nodes.score_lead')
+    with pytest.raises(ValueError):
+        score.parse_score_response(bad)
+
+
+def test_missing_email_classification_is_not_silently_guessed():
+    module = importlib.import_module('agents.email_triage.nodes.classify_email')
+    with pytest.raises(ValueError):
+        module.parse_classification_response('I cannot tell')

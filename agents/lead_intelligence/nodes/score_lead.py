@@ -91,9 +91,9 @@ def parse_score_response(response_text: str) -> dict:
     Same parsing pattern as research node.
     """
     result = {
-        "score": "MEDIUM",
+        "score": None,
         "score_reasoning": response_text,
-        "is_qualified": False
+        "is_qualified": None
     }
 
     lines = response_text.strip().split("\n")
@@ -113,8 +113,11 @@ def parse_score_response(response_text: str) -> dict:
             qualified = line.replace(
                 "IS_QUALIFIED:", ""
             ).strip().lower()
-            result["is_qualified"] = qualified == "true"
+            if qualified in ("true", "false"):
+                result["is_qualified"] = qualified == "true"
 
+    if result["score"] is None or result["is_qualified"] is None:
+        raise ValueError("Invalid lead score response")
     return result
 
 
