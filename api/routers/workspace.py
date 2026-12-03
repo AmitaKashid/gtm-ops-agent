@@ -8,11 +8,12 @@ from typing import Annotated
 from uuid import UUID
 
 import asyncpg
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, Response, status
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from pydantic import BaseModel, ConfigDict, Field
 
-from gtm_engine.routing import PreviewRequest, preview
+from gtm_engine.routing import LeadEvent, PreviewRequest, preview
+from workspace_db.routing_ledger import EventConflict, LedgerFull, record_decision
 from workspace_db.accounts import create_account, list_accounts
 from workspace_db.connection import DatabaseConfigurationError, prepare_database_url
 from workspace_db.deals import AccountNotFound, TooManyDeals, create_deal, list_deals
@@ -227,3 +228,33 @@ async def preview_routing(organization_id: UUID, body: PreviewRequest, identity=
             return preview(body)
     except AccessDenied:
         raise HTTPException(status_code=403, detail='Access denied') from None
+
+
+class RoutingLedgerResponse(BaseModel):
+    run_id: UUID
+    event_id: str
+    decision: str
+    reason: str
+    policy_version: str
+    evaluated_at: datetime
+    replayed: bool
+
+
+@router.post('/organizations/{organization_id}/routing/events', response_model=RoutingLedgerResponse)
+async def record_routing_event(organization_id: UUID, body: LeadEvent, response: Response, identity=Depends(workspace_identity), conn=Depends(workspace_connection)):
+    """Record one fictional decision; replay identical events without an external action."""
+    if os.getenv('WORKSPACE_ROUTING_LEDGER_ENABLED', '').lower() != 'true':
+        raise HTTPException(status_code=503, detail='Routing ledger is not enabled')
+    try:
+        result = await record_decision(conn, identity, organization_id, body)
+    except AccessDenied:
+        raise HTTPException(status_code=403, detail='Access denied') from None
+    except EventConflict:
+        raise HTTPException(status_code=409, detail='Event ID was already used with different data') from None
+    except LedgerFull:
+        raise HTTPException(status_code=409, detail='Routing preview storage limit reached') from None
+    except asyncpg.PostgresError:
+        logger.error('Routing ledger unavailable')
+        raise HTTPException(status_code=503, detail='Routing ledger unavailable') from None
+    response.status_code = 200 if result['replayed'] else 201
+    return result

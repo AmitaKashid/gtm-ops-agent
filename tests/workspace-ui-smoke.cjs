@@ -16,7 +16,7 @@ const context = vm.createContext({
   document: {getElementById: element, createElement: () => new Element()},
   location: {search: '', pathname: '/workspace-app', origin: 'https://workspace.example'},
   sessionStorage: {getItem() {return null;}, removeItem() {}, setItem() {}},
-  fetch: url => new Promise(resolve => pending.push({url, resolve})),
+  fetch: (url, options) => new Promise(resolve => pending.push({url, options, resolve})),
   URLSearchParams, TextEncoder, console,
 });
 vm.runInContext(fs.readFileSync('workspace_ui/app.js', 'utf8'), context);
@@ -89,6 +89,25 @@ const response = data => ({status: 200, ok: true, json: async () => data});
   await staleRouting;
   assert.equal(element('routing-result').textContent, '');
   assert.equal(element('routing-domain').value, '');
+  vm.runInContext("accessToken='token'; organizations=[{id:'a', role:'member'}]; routingLedgerEnabled=true; lastRoutingInput={event_id:'one', event_type:'demo_request'}", context);
+  element('organization').value='a';
+  element('routing-form').listeners.input();
+  assert.equal(vm.runInContext('lastRoutingInput',context),null);
+  assert.equal(element('routing-record').disabled,true);
+  vm.runInContext("lastRoutingInput={event_id:'one', event_type:'demo_request'}", context);
+  const record=element('routing-record').listeners.click();
+  assert(pending[9].url.endsWith('/a/routing/events'));
+  pending[9].resolve(response({decision:'sales',replayed:false})); await record;
+  assert.match(element('routing-record-result').textContent,/Recorded a new decision/);
+  const replay=element('routing-record').listeners.click();
+  assert.equal(pending[9].options.body,pending[10].options.body);
+  pending[10].resolve(response({decision:'sales',replayed:true})); await replay;
+  assert.match(element('routing-record-result').textContent,/Replayed the existing decision/);
+  const staleRecord=element('routing-record').listeners.click();
+  element('sign-out').listeners.click();
+  pending[11].resolve(response({decision:'sales',replayed:true})); await staleRecord;
+  assert.equal(element('routing-record-result').textContent,'');
+  assert.equal(vm.runInContext('lastRoutingInput',context),null);
   const saved = {};
   context.sessionStorage = {getItem: key => saved[key], setItem: (key, value) => {saved[key] = value;}, removeItem: key => {delete saved[key];}};
   context.crypto = require('node:crypto').webcrypto;

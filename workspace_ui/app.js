@@ -1,6 +1,7 @@
 'use strict';
 // Public client configuration is supplied by the same-origin API.
 let issuer, clientId;
+let routingLedgerEnabled = false, lastRoutingInput = null;
 const redirectUri = location.origin + '/workspace-app';
 async function loadConfig() {
   if (issuer && clientId) return;
@@ -10,6 +11,7 @@ async function loadConfig() {
   if (!response.ok) throw new Error('Workspace sign-in is not configured.');
   const config = await response.json();
   issuer = config.issuer; clientId = config.client_id;
+  routingLedgerEnabled = config.routing_ledger_enabled === true; $('routing-ledger').hidden = !routingLedgerEnabled;
 }
 let accessToken = null;
 let organizations = [];
@@ -126,12 +128,18 @@ function clearRouting() {
   routingVersion++;
   for (const id of ['routing-domain','routing-size','routing-owner']) $(id).value = '';
   $('routing-customer').value = 'unknown'; $('routing-opportunity').value = 'unknown';
-  $('routing-result').textContent = '';
+  $('routing-result').textContent = ''; lastRoutingInput = null;
+  $('routing-record').disabled = true; $('routing-record').textContent = 'Record decision'; $('routing-record-result').textContent = '';
 }
+for (const name of ['input', 'change']) $('routing-form').addEventListener(name, () => {
+  routingVersion++; lastRoutingInput = null; $('routing-record').disabled = true;
+  $('routing-record-result').textContent = ''; $('routing-result').textContent = 'Run preview after changing the fields.';
+});
 $('routing-form').addEventListener('submit', async event => {
   event.preventDefault();
   const organization = $('organization').value, currentSession = sessionVersion, version = ++routingVersion;
   if (!organization || !accessToken) return;
+  lastRoutingInput = null; $('routing-record').disabled = true; $('routing-record-result').textContent = '';
   const now = new Date().toISOString(), value = id => $(id).value;
   const boolean = id => value(id) === 'unknown' ? null : value(id) === 'yes';
   const input = {event_id: randomString(), event_type:value('routing-event'), occurred_at:now, country:value('routing-country'), company_domain:value('routing-domain').trim() || null, employee_count:value('routing-size') ? Number(value('routing-size')) : null, known_customer:boolean('routing-customer'), open_opportunity:boolean('routing-opportunity'), existing_owner:value('routing-owner').trim() || null};
@@ -140,9 +148,23 @@ $('routing-form').addEventListener('submit', async event => {
     const result = await api('/workspace/organizations/' + encodeURIComponent(organization) + '/routing/preview', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({as_of:now, events:[input]})});
     if (currentSession !== sessionVersion || version !== routingVersion || organization !== $('organization').value) return;
     const item = result.results[0];
+    lastRoutingInput = input; $('routing-record').disabled = !routingLedgerEnabled; $('routing-record').textContent = 'Record decision';
     $('routing-result').textContent = `Proposed route: ${item.decision.replaceAll('_', ' ')}. Reason: ${item.reason.replaceAll('_', ' ')}.${item.owner ? ' Owner: ' + item.owner + '.' : ''} Preview only; no action taken.`;
   } catch (err) { if (currentSession === sessionVersion && version === routingVersion && organization === $('organization').value) $('routing-result').textContent = 'Could not preview the route. Check the fields and try again.'; }
   finally { button.disabled = false; }
+});
+$('routing-record').addEventListener('click', async () => {
+  const organization = $('organization').value, currentSession = sessionVersion, version = ++routingVersion;
+  const input = lastRoutingInput;
+  if (!organization || !accessToken || !input || !routingLedgerEnabled) return;
+  const button = $('routing-record'); button.disabled = true; $('routing-record-result').textContent = 'Recording…';
+  try {
+    const result = await api('/workspace/organizations/' + encodeURIComponent(organization) + '/routing/events', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(input)});
+    if (currentSession !== sessionVersion || version !== routingVersion || organization !== $('organization').value || input !== lastRoutingInput) return;
+    $('routing-record-result').textContent = `${result.replayed ? 'Replayed the existing decision' : 'Recorded a new decision'}: ${result.decision.replaceAll('_', ' ')}. No external action was taken.`;
+    button.textContent = 'Replay same event';
+  } catch (err) { if (currentSession === sessionVersion && version === routingVersion && organization === $('organization').value) $('routing-record-result').textContent = 'Could not record this decision. Check that the ledger is configured and try again.'; }
+  finally { if (currentSession === sessionVersion && version === routingVersion && input === lastRoutingInput) button.disabled = false; }
 });
 $('crm-scan').addEventListener('click', async () => {
   const organization = $('organization').value, currentSession = sessionVersion, requestVersion = ++crmRequestVersion;

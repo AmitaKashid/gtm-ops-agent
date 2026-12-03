@@ -48,7 +48,9 @@ def test_browser_config_returns_only_validated_public_fields(monkeypatch):
     client = TestClient(app)
     result = client.get('/workspace-config')
     assert result.status_code == 200
-    assert result.json() == {'issuer': 'https://identity.example/realms/gtm', 'client_id': 'workspace-web'}
+    assert result.json() == {'issuer': 'https://identity.example/realms/gtm', 'client_id': 'workspace-web', 'routing_ledger_enabled': False}
+    monkeypatch.setenv('WORKSPACE_ROUTING_LEDGER_ENABLED', 'true')
+    assert client.get('/workspace-config').json()['routing_ledger_enabled'] is True
     assert result.headers['cache-control'] == 'no-store'
     monkeypatch.setenv('WORKSPACE_OIDC_ISSUER', 'http://identity.example/realms/gtm')
     assert client.get('/workspace-config').status_code == 503

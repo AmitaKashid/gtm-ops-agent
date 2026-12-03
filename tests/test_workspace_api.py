@@ -266,3 +266,32 @@ def test_routing_preview_requires_identity_and_organization_membership(app, toke
     assert response.json()['results'][0]['decision'] == 'sales'
     body['events'][0]['known_customer'] = 'false'
     assert client.post(path, headers=headers, json=body).status_code == 422
+
+
+def test_routing_ledger_feature_gate_and_outcomes(app, token_setup, monkeypatch):
+    from datetime import datetime, timezone
+    async def db():
+        yield object()
+    app.dependency_overrides[workspace.workspace_connection] = db
+    monkeypatch.delenv('WORKSPACE_ROUTING_LEDGER_ENABLED', raising=False)
+    path = f'/workspace/organizations/{uuid4()}/routing/events'
+    body = {'event_id':'one', 'event_type':'demo_request', 'occurred_at':'2026-12-03T12:00:00Z'}
+    client = TestClient(app)
+    headers = {'Authorization': 'Bearer ' + token_setup()}
+    assert client.post(path, headers=headers, json=body).status_code == 503
+    monkeypatch.setenv('WORKSPACE_ROUTING_LEDGER_ENABLED', 'true')
+    async def record(*args):
+        return {'run_id':str(uuid4()), 'event_id':'one', 'decision':'review', 'reason':'customer_status_unknown', 'policy_version':'preview-v1', 'evaluated_at':datetime.now(timezone.utc), 'replayed':False}
+    monkeypatch.setattr(workspace, 'record_decision', record)
+    assert client.post(path, json=body).status_code == 401
+    assert client.post(path, headers=headers, json=body).status_code == 201
+    async def replay(*args):
+        result = await record(*args); result['replayed'] = True; return result
+    monkeypatch.setattr(workspace, 'record_decision', replay)
+    assert client.post(path, headers=headers, json=body).status_code == 200
+    async def deny(*args): raise workspace.AccessDenied()
+    monkeypatch.setattr(workspace, 'record_decision', deny)
+    assert client.post(path, headers=headers, json=body).status_code == 403
+    async def conflict(*args): raise workspace.EventConflict()
+    monkeypatch.setattr(workspace, 'record_decision', conflict)
+    assert client.post(path, headers=headers, json=body).status_code == 409
