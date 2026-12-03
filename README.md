@@ -48,6 +48,8 @@ Open `http://127.0.0.1:8010/` for the dashboard, `/docs` for the API reference, 
 
 Automated tests include mocked providers; a passing test suite alone does not establish that external services are configured or that generated content is accurate.
 
+The [CRM rule evaluation](evaluation/CRM_RULES_BENCHMARK.md) provides a reproducible baseline on 32 synthetic cases and explains its limitations.
+
 ## n8n workflows
 
 `n8n/workflows/` contains five inactive templates. A running n8n instance, import, credentials, reachable API URL, and published triggers are required. Templates contain example inputs and must be reviewed before activation; changing a JSON field in Git does not start n8n. The public demo blocks competitor and HR requests.
