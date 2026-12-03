@@ -1,0 +1,30 @@
+{
+  "date_utc": "2026-12-03",
+  "environment": "Neon PostgreSQL 16, separate verification branch",
+  "scope": "One synthetic SQL transaction with a restricted role; rows rolled back",
+  "schema_change": "Migration 005 SQL applied on verification branch only; migration bookkeeping was not updated",
+  "checks": {
+    "ledger_columns_found": 5,
+    "unique_partial_index_found": true,
+    "row_level_security_enabled": true,
+    "row_level_security_forced": true,
+    "role_select": true,
+    "role_insert": true,
+    "role_update": false,
+    "role_delete": false,
+    "first_insert_rows": 1,
+    "duplicate_insert_rows": 0,
+    "same_tenant_visible_test_rows": 1,
+    "other_tenant_visible_test_rows": 0,
+    "leftover_test_rows_after_rollback": 0,
+    "role_update_any_column": false,
+    "role_truncate": false,
+    "role_can_own_table": false
+  },
+  "limitations": [
+    "Single SQL transaction, not a simultaneous-request concurrency test",
+    "No FastAPI, Keycloak, n8n or HubSpot integration was exercised",
+    "No real CRM data, messages or downstream writes were involved",
+    "Verification branch schema changes were applied separately from the migration bookkeeping table"
+  ]
+}

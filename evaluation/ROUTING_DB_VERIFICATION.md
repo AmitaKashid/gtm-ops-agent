@@ -1,0 +1,9 @@
+# Routing ledger: verification-branch SQL check
+
+On 3 December 2026, an isolated Neon PostgreSQL 16 verification branch was used to check the proposed routing ledger schema. The migration SQL was applied to the verification branch and the verification role received `SELECT` and `INSERT` on the existing workflow-runs table. The live branch was not changed.
+
+The check confirmed the five added columns and the partial unique index on organization, workflow, and event key. The restricted role had `SELECT` and `INSERT`, no `UPDATE` or `DELETE`, and row-level security was both enabled and forced. In a single transaction using the restricted role, the first fictional insert returned one row, a repeat with the same key returned zero, and switching to another tenant context exposed zero matching rows. The transaction rolled back the test data; a separate check found zero leftover test rows. [Recorded results](results/routing-neon-verification-2026-12-03.json).
+
+This is one SQL-level scenario. It does **not** establish application-level concurrency, production isolation, overall availability or exactly-once external delivery. The prepared `tests/test_routing_ledger_postgres.py` exercises 12 concurrent application requests against a disposable test database, but had not run at the time of this report. Use a disposable local PostgreSQL database for that test; it creates and drops a uniquely named schema and role.
+
+**Migration bookkeeping:** the verification branch previously had migration 004's schema changes applied separately, without a corresponding migration-record entry. Migration 005 was likewise applied there as SQL for this check, without recording it in `workspace_schema_migrations`. Do not run the migration runner on that branch until an operator has verified and reconciled its recorded migration state. No schema or grant changes were made to the live branch for this check.
