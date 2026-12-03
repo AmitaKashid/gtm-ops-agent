@@ -500,6 +500,63 @@
     .connection-fields input { width:200px !important; }
   }
   @media (max-width:480px) { .task-grid { grid-template-columns:1fr; } .task-card { min-height:150px; } }
+  /* Operations workspace: quiet contrast, clear hierarchy and restrained color. */
+  :root { --bg:#f3f5f2; --card:#ffffff; --card-hover:#edf2ed; --accent:#17694f; --accent-light:#0f523d; --accent-dim:#e2eee7; --text:#172b24; --text-muted:#51665c; --border:#d8e1da; --success:#17694f; --warning:#956000; --error:#b42318; --radius:10px; }
+  body { font-family:system-ui,-apple-system,'Segoe UI',sans-serif; font-size:16px; line-height:1.55; }
+  .sidebar { background:#18352b; border-color:#315247; }
+  .sidebar-header { border-color:#315247; }
+  .logo-icon { border-radius:5px; background:#d5f0d7; color:#18352b; font-size:18px; font-weight:800; }
+  .logo-text { color:#fff; font-size:17px; }
+  .logo-sub,.sidebar-footer,.nav-label { color:#bfcec3; }
+  .status-badge { background:#294d3f; color:#dcf4df; font-size:13px; }
+  .status-dot { background:#bdeac0; animation:none; }
+  .nav-label { font-size:11px; }
+  .nav-item { width:100%; text-align:left; font:inherit; font-size:14px; color:#d5e1d8; background:transparent; }
+  .nav-item:hover { background:#284b3d; color:#fff; }
+  .nav-item.active { background:#d5f0d7; color:#173c2c; border-color:#d5f0d7; }
+  .sidebar-footer { border-color:#315247; }
+  .api-url { color:#d7eee0; background:#294d3f; font-size:11px; }
+  .main { background:var(--bg); min-width:0; }
+  .topbar { background:rgba(255,255,255,.97); }
+  .page-title { font-size:21px; }
+  .page-sub,.form-note,.section-heading p { color:var(--text-muted); font-size:14px; }
+  .content { max-width:1440px; width:100%; padding:38px; animation:none; }
+  .welcome { background:#e4ede3; border:1px solid #d1dfd1; border-radius:10px; padding:clamp(28px,4vw,48px); }
+  .eyebrow { color:#285f48; font-size:12px; letter-spacing:.12em; }
+  .demo-label { color:#285f48; border-color:#8bb09a; font-size:11px; }
+  .welcome h1 { max-width:740px; color:#193b2b; font-size:clamp(32px,4vw,48px); line-height:1.1; }
+  .welcome p { max-width:720px; color:#38594a; font-size:17px; }
+  .demo-note { color:#405b4d; font-size:13px; }
+  .workspace-section { margin-top:42px; }
+  .section-heading h2 { font-size:22px; }
+  .health-pill { color:#305746; background:#e1ece1; border-radius:6px; font-size:13px; }
+  .task-grid { grid-template-columns:repeat(3,minmax(0,1fr)); gap:14px; }
+  .task-card { min-height:180px; border:1px solid var(--border); border-radius:8px; background:#fff; color:var(--text); box-shadow:0 2px 6px rgba(17,45,28,.035); }
+  .task-card:hover { transform:none; border-color:#6c9d7f; background:#fbfdfb; }
+  .task-card strong { font-size:16px; }
+  .task-card span:not(.task-icon) { color:var(--text-muted); font-size:14px; }
+  .task-card small { color:#17694f; font-size:11px; }
+  .task-icon { background:#e5efe5; color:#17694f; border-radius:5px; }
+  .card { box-shadow:0 2px 8px rgba(17,45,28,.035); }
+  .card-title { font-size:17px; }
+  label { color:#405b4d; font-size:12px; }
+  input,textarea,select { background:#fff; border-color:#b9c9bd; color:var(--text); font-family:inherit; font-size:15px; }
+  input::placeholder,textarea::placeholder { color:#71857a; opacity:1; }
+  .btn-primary { background:#17694f; color:#fff; }
+  .btn-primary:hover { background:#0f523d; }
+  .btn-secondary { background:#e2eae3; color:#173c2c; }
+  .badge-high,.badge-error { color:#9b1c16; } .badge-medium { color:#805000; } .badge-info { color:#414d9c; }
+  .result-card { background:#fff; }
+  .result-text { background:#f7faf7; color:#344e40; font-size:14px; }
+  .availability-note { color:#51665c; font-size:14px; }
+  .availability-note strong { color:#1e3c2d; }
+  .connection-settings { font-size:13px; }
+  .connection-fields { box-shadow:0 8px 24px rgba(17,45,28,.12); }
+  :focus-visible { outline:3px solid #3c8767; outline-offset:3px; }
+  [hidden] { display:none !important; }
+  @media(max-width:1100px) { .task-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+  @media(max-width:768px) { .content { padding:20px; } .nav-item { width:auto; } .welcome { padding:26px; } }
+  @media(max-width:480px) { .task-grid { grid-template-columns:1fr; } }
 </style>
 </head>
 <body>
@@ -508,14 +565,14 @@
 <aside class="sidebar">
   <div class="sidebar-header">
     <div class="logo">
-      <div class="logo-icon">⚡</div>
+      <div class="logo-icon" aria-hidden="true">G</div>
       <div>
         <div class="logo-text">GTM Ops Agent</div>
         <div class="logo-sub">Sales workspace · Demo</div>
       </div>
     </div>
     <div class="status-badge">
-      <div class="status-dot"></div>
+      <div id="apiStatusDot" class="status-dot" aria-hidden="true"></div>
       <span id="apiStatus">Checking API...</span>
     </div>
   </div>
@@ -523,35 +580,35 @@
   <nav class="nav">
     <div class="nav-section">
       <div class="nav-label">Overview</div>
-      <div class="nav-item active" onclick="showPage('dashboard')">
-        <span class="nav-icon">📊</span> Dashboard
-      </div>
+      <button type="button" class="nav-item active" onclick="showPage('dashboard')">
+        <span class="nav-icon" aria-hidden="true">▦</span> Dashboard
+      </button>
     </div>
 
     <div class="nav-section">
       <div class="nav-label">Sales & Marketing</div>
-      <div class="nav-item" onclick="showPage('leads')">
-        <span class="nav-icon">🎯</span> Lead Intelligence
-      </div>
-      <div class="nav-item" onclick="showPage('emails')">
-        <span class="nav-icon">📧</span> Email Triage
-      </div>
-      <div class="nav-item" onclick="showPage('competitors')">
-        <span class="nav-icon">🔍</span> Competitor Intel
-      </div>
+      <button type="button" class="nav-item" onclick="showPage('leads')">
+        <span class="nav-icon" aria-hidden="true">◉</span> Lead Intelligence
+      </button>
+      <button type="button" class="nav-item" onclick="showPage('emails')">
+        <span class="nav-icon" aria-hidden="true">✉</span> Email Triage
+      </button>
+      <button type="button" class="nav-item" onclick="showPage('competitors')">
+        <span class="nav-icon" aria-hidden="true">⌕</span> Competitor Intel
+      </button>
     </div>
 
     <div class="nav-section">
       <div class="nav-label">Operations</div>
-      <div class="nav-item" onclick="showPage('meetings')">
-        <span class="nav-icon">🗓</span> Meeting Intelligence
-      </div>
-      <div class="nav-item" onclick="showPage('crm')">
-        <span class="nav-icon">💼</span> CRM Hygiene
-      </div>
-      <div class="nav-item" onclick="showPage('hr')">
-        <span class="nav-icon">👤</span> HR Onboarding
-      </div>
+      <button type="button" class="nav-item" onclick="showPage('meetings')">
+        <span class="nav-icon" aria-hidden="true">◷</span> Meeting Intelligence
+      </button>
+      <button type="button" class="nav-item" onclick="showPage('crm')">
+        <span class="nav-icon" aria-hidden="true">▤</span> CRM Hygiene
+      </button>
+      <button type="button" class="nav-item" onclick="showPage('hr')">
+        <span class="nav-icon" aria-hidden="true">○</span> HR Onboarding
+      </button>
     </div>
   </nav>
 
@@ -580,18 +637,18 @@
     <div class="page active" id="page-dashboard">
       <section class="welcome">
         <div class="eyebrow">YOUR WORKSPACE <span class="demo-label">PUBLIC DEMO</span></div>
-        <h1>Turn conversations into next steps.</h1>
-        <p>Review a lead, triage an email, summarize a meeting, or explore sample CRM data.</p>
+        <h1>Move the right deal forward.</h1>
+        <p>Explore how lead signals, conversations and deal records become clear next steps for a sales team.</p>
         <div class="demo-note">Use fictional data only. Outputs may be inaccurate and should be reviewed before use.</div>
       </section>
       <section class="workspace-section" aria-labelledby="tasks-title">
         <div class="section-heading"><div><h2 id="tasks-title">What would you like to do?</h2><p>Choose a workflow to get started.</p></div><span class="health-pill">Service <strong id="healthStatus">—</strong></span></div>
         <div class="task-grid">
-          <button class="task-card" type="button" onclick="showPage('routing')"><span class="task-icon">↗</span><strong>Try inbound routing</strong><span>See how fictional leads are routed and why.</span><small>NO SIGN-IN →</small></button>
-          <button class="task-card" type="button" onclick="showPage('leads')"><span class="task-icon">↗</span><strong>Analyze a lead</strong><span>Assess interest and draft a reply.</span><small>LEAD INTELLIGENCE →</small></button>
-          <button class="task-card" type="button" onclick="showPage('emails')"><span class="task-icon">✉</span><strong>Triage an email</strong><span>Classify an email and prepare a response.</span><small>EMAIL TRIAGE →</small></button>
-          <button class="task-card" type="button" onclick="showPage('meetings')"><span class="task-icon">◷</span><strong>Summarize a meeting</strong><span>Find decisions and action items in a transcript.</span><small>MEETING INTELLIGENCE →</small></button>
-          <button class="task-card" type="button" onclick="showPage('crm')"><span class="task-icon">▤</span><strong>Review sample deals</strong><span>Explore a scan for stale and incomplete deals.</span><small>CRM HYGIENE →</small></button>
+          <button class="task-card" type="button" onclick="showPage('routing')"><span class="task-icon">↗</span><strong>Try inbound routing</strong><span>See how fictional leads are routed and why.</span><small>NO SIGN-IN</small></button>
+          <button class="task-card" type="button" onclick="showPage('leads')"><span class="task-icon">↗</span><strong>Analyze a lead</strong><span>Assess interest and draft a reply.</span><small>LEAD INTELLIGENCE</small></button>
+          <button class="task-card" type="button" onclick="showPage('emails')"><span class="task-icon">✉</span><strong>Triage an email</strong><span>Classify an email and prepare a response.</span><small>EMAIL TRIAGE</small></button>
+          <button class="task-card" type="button" onclick="showPage('meetings')"><span class="task-icon">◷</span><strong>Summarize a meeting</strong><span>Find decisions and action items in a transcript.</span><small>MEETING INTELLIGENCE</small></button>
+          <button class="task-card" type="button" onclick="showPage('crm')"><span class="task-icon">▤</span><strong>Review sample deals</strong><span>Explore a scan for stale and incomplete deals.</span><small>CRM HYGIENE</small></button>
         </div>
       </section>
       <div class="availability-note"><strong>More workflows</strong><span>Competitor monitoring and HR onboarding are unavailable in the public demo.</span></div>
@@ -844,8 +901,10 @@ async function checkHealth() {
     document.getElementById('healthStatus').textContent = data.status === 'healthy' ? '✓' : '✗';
     document.getElementById('healthStatus').style.color = data.status === 'healthy' ? 'var(--accent)' : 'var(--error)';
     document.getElementById('apiStatus').textContent = data.status === 'healthy' ? 'API reachable' : 'API unavailable';
+    document.getElementById('apiStatusDot').style.background = data.status === 'healthy' ? '#bdeac0' : '#fca5a5';
   } catch(e) {
     document.getElementById('apiStatus').textContent = API_URL ? 'API unavailable' : 'API not configured';
+    document.getElementById('apiStatusDot').style.background = '#fca5a5';
     document.getElementById('healthStatus').textContent = '✗';
     document.getElementById('healthStatus').style.color = 'var(--error)';
   }
