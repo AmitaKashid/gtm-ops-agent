@@ -51,3 +51,13 @@ def test_provider_error_is_not_exposed(monkeypatch):
     with TestClient(app) as c:
         response = c.post('/demo/onboarding-chat', json={'messages':['A designer needs email.']})
     assert response.status_code == 503 and 'private' not in response.text
+
+
+def test_slack_request_is_a_fictional_review_not_an_invitation(monkeypatch):
+    monkeypatch.setattr(planner, 'get_model', lambda: fake({'role':'sales','role_quote':'sales','employee_name':'Alex','start_date':'Monday','systems':[{'system':'slack','quote':'Slack'}]}))
+    with TestClient(app) as c:
+        data = c.post('/demo/onboarding-chat', json={'messages':['Onboard Alex in sales on Monday and provide Slack.']}).json()
+        assert data['status'] == 'ready_for_review' and data['actions'][0]['approver'] == 'Slack workspace admin'
+        simulation = c.post('/demo/onboarding-simulate', json={'role':'sales','systems':['slack'],'confirmation':'simulate'}).json()
+    assert any(e['step']=='slack_invitation' and e['status']=='simulated_review_required' for e in simulation['events'])
+    assert simulation['events'][-1]['status'] == 'not_executed'

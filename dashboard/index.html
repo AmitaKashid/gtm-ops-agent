@@ -906,10 +906,10 @@ CSV export</textarea></div>
         <p class="form-note">Describe a fictional onboarding request. The assistant asks for missing details and builds a review plan. Do not enter real employee data.</p>
         <div class="form-group"><label for="hr-chat-input">Your message</label><textarea id="hr-chat-input" rows="4" placeholder="For example: Onboard a designer who needs email and Figma."></textarea></div>
         <div class="example-actions"><button id="hr-send" class="btn btn-primary" type="button" onclick="sendOnboardingMessage()">Send message</button><button class="btn btn-secondary" type="button" onclick="loadOnboardingExample()">Try an example</button><button class="btn btn-secondary" type="button" onclick="resetWorkflowExample('hr')">Start over</button></div>
-        <p class="form-note">This is a fictional Google Workspace onboarding simulation. No approvals, messages, tasks or accounts are created.</p>
+        <p class="form-note">This is a fictional onboarding simulation, including Slack invitations when requested. No approvals, messages, tasks or accounts are created.</p>
         <div id="hr-conversation" aria-live="polite"></div>
         <div id="hr-example-result" aria-live="polite"></div>
-        <details class="example-result"><summary>What might this example produce?</summary><p>A designer needs email and Figma; the plan lists IT and design owners for review.</p><p>This is a prewritten illustration for the default sample, not the result of your edits. No AI, CRM connection, or external action is used to show it.</p></details>
+        <details class="example-result"><summary>What might this example produce?</summary><p>A sales hire needs Slack and CRM; the plan lists the relevant owners for review.</p><p>This is a prewritten illustration for the default sample, not the result of your edits. No AI, CRM connection, or external action is used to show it.</p></details>
       </div>
       <div id="hr-result"></div>
     </div>
@@ -1137,7 +1137,7 @@ let onboardingMessages = [];
 let onboardingPlan = null;
 let onboardingVersion = 0;
 function loadOnboardingExample() {
-  document.getElementById('hr-chat-input').value = 'Onboard fictional designer Alex Example starting 2027-01-15. They need email, calendar and Figma.';
+  document.getElementById('hr-chat-input').value = 'Onboard fictional sales hire Alex Example starting 2027-01-15. They need Slack and CRM.';
 }
 async function sendOnboardingMessage() {
   const input = document.getElementById('hr-chat-input');

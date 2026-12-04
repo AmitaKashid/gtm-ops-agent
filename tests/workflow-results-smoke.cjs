@@ -26,7 +26,7 @@ vm.runInContext(script,c);
   assert.match(el('comp-example-result').innerHTML,/new/);
   assert.match(el('comp-example-result').innerHTML,/old/);
   c.loadOnboardingExample();
-  assert.match(el('hr-chat-input').value,/designer/);
+  assert.match(el('hr-chat-input').value,/Slack/);
   c.resetWorkflowExample('hr');
   assert.equal(el('hr-chat-input').value,'');
   console.log('Interactive examples and escaped meeting action items passed');
