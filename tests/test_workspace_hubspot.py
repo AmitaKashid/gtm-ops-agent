@@ -63,3 +63,16 @@ def test_denied_membership_never_calls_hubspot(monkeypatch):
     monkeypatch.setattr(workspace,'fetch_deals',should_not_fetch)
     with TestClient(make_app()) as client:
         assert client.post(f'/workspace/organizations/{org}/hubspot/review').status_code==403
+
+
+def test_workspace_review_requires_authentication(monkeypatch):
+    org = uuid4()
+    monkeypatch.setenv('WORKSPACE_ENABLED','true')
+    monkeypatch.delenv('PUBLIC_DEMO', raising=False)
+    monkeypatch.setenv('WORKSPACE_HUBSPOT_ENABLED','true')
+    monkeypatch.setenv('WORKSPACE_HUBSPOT_ORGANIZATION_ID',str(org))
+    app = FastAPI()
+    app.include_router(workspace.router)
+    with TestClient(app) as client:
+        response = client.post(f'/workspace/organizations/{org}/hubspot/review')
+    assert response.status_code == 401

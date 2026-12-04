@@ -23,7 +23,7 @@ The routing policy makes a proposal; it does not persist event IDs across reques
 
 ## Try the demo
 
-Lead, email and meeting pages offer selectable, editable fictional examples. Live analysis uses the configured model and shows actual returned results; meeting results include extracted tasks, owners and deadlines. Prepared outcomes are illustrations and do not reflect edits. The CRM sample scan uses rule-based analysis. Competitor snapshot comparison and conversational onboarding planning run through the API using fictional inputs. The onboarding chat calls the configured model and shows a clearly labeled simulation. External website scanning, real approvals and provisioning remain disabled in the hosted public demo.
+Lead, email and meeting pages offer selectable, editable fictional examples. Live analysis uses the configured model and shows actual returned results; meeting results include extracted tasks, owners and deadlines. Prepared outcomes are illustrations and do not reflect edits. The CRM sample scan uses rule-based analysis. Competitor snapshot comparison and conversational onboarding planning run through the API using fictional inputs. The onboarding chat calls the configured model and shows a clearly labeled Google Workspace simulation. No Google Workspace API call is made. External website scanning, real approvals and provisioning remain disabled in the hosted public demo.
 
 Use fictional information only. Review generated output before relying on it. The free service may take a minute to wake after inactivity, and usage may be limited.
 

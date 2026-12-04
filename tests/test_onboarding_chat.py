@@ -19,11 +19,12 @@ def test_conversation_needs_missing_information(monkeypatch):
 
 
 def test_conversation_uses_multiple_turns_and_requests_review(monkeypatch):
-    monkeypatch.setattr(planner, 'get_model', lambda: fake({'role':'sales','role_quote':'sales','systems':[{'system':'crm','quote':'HubSpot'},{'system':'email','quote':'email'}]}))
+    monkeypatch.setattr(planner, 'get_model', lambda: fake({'role':'sales','role_quote':'sales','employee_name':'Alex Example','start_date':'Monday','systems':[{'system':'crm','quote':'HubSpot'},{'system':'email','quote':'email'}]}))
     with TestClient(app) as c:
-        data = c.post('/demo/onboarding-chat', json={'messages':['Onboard a sales person.','They need HubSpot and email.']}).json()
+        data = c.post('/demo/onboarding-chat', json={'messages':['Onboard a sales person named Alex Example starting Monday.','They need HubSpot and email.']}).json()
     assert data['status'] == 'ready_for_review'
     assert data['systems'] == ['crm','email']
+    assert data['employee_name'] == 'Alex Example' and data['start_date'] == 'Monday'
     assert all(a['status'] == 'review_required' for a in data['actions'])
     assert data['actions'][0]['approver'] == 'CRM owner'
 
@@ -37,9 +38,10 @@ def test_hallucinated_evidence_is_ignored(monkeypatch):
 
 def test_simulation_never_executes_provisioning():
     with TestClient(app) as c:
-        data = c.post('/demo/onboarding-simulate', json={'role':'sales','systems':['crm'],'confirmation':'simulate'}).json()
+        data = c.post('/demo/onboarding-simulate', json={'role':'sales','systems':['email','crm'],'confirmation':'simulate'}).json()
     assert data['mode'] == 'simulation'
     assert data['events'][-1]['status'] == 'not_executed'
+    assert any(e['step']=='google_workspace_account' for e in data['events'])
     assert 'No account' in data['note']
 
 
