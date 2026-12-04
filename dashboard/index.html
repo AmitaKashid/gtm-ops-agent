@@ -892,23 +892,13 @@ CSV export</textarea></div>
     <div class="page" id="page-hr">
       <div class="card">
         <div class="card-title">👤 HR Onboarding Request</div>
-        <p style="color:var(--text-muted);font-size:13px;margin-bottom:20px;">Choose a fictional role and requested systems to generate a review-only plan.</p>
-        <div class="form-group"><label for="hr-role">Role</label><select id="hr-role"><option value="design">Designer</option><option value="sales">Sales</option><option value="engineering">Engineering</option><option value="operations">Operations</option></select></div>
-        <div style="background:var(--accent-dim);border:1px solid rgba(0,151,117,0.2);border-radius:8px;padding:12px 16px;margin-bottom:16px;font-size:12px;color:var(--accent);">
-          Provisioning is disabled until authenticated approval is implemented.
-        </div>
-        <fieldset class="form-group"><legend>Choose requested access for the example plan</legend>
-          <label><input id="hr-example-email" type="checkbox" checked> Email</label>
-          <label><input id="hr-example-calendar" type="checkbox" checked> Calendar</label>
-          <label><input id="hr-example-design" type="checkbox" checked> Design tools</label>
-          <label><input id="hr-example-crm" type="checkbox"> CRM</label>
-          <label><input id="hr-example-code" type="checkbox"> Code repository</label>
-        </fieldset>
-        <button class="btn btn-primary" type="button" onclick="previewAccessPlan()">Generate review plan</button>
-        <p class="form-note">The plan compares the selected systems with an example role baseline. No approval is sent and no account is created.</p>
+        <p class="form-note">Describe a fictional onboarding request. The assistant asks for missing details and builds a review plan. Do not enter real employee data.</p>
+        <div class="form-group"><label for="hr-chat-input">Your message</label><textarea id="hr-chat-input" rows="4" placeholder="For example: Onboard a designer who needs email and Figma."></textarea></div>
+        <div class="example-actions"><button id="hr-send" class="btn btn-primary" type="button" onclick="sendOnboardingMessage()">Send message</button><button class="btn btn-secondary" type="button" onclick="loadOnboardingExample()">Try an example</button><button class="btn btn-secondary" type="button" onclick="resetWorkflowExample('hr')">Start over</button></div>
+        <p class="form-note">This is a fictional simulation. No approvals, messages, tasks or accounts are created.</p>
+        <div id="hr-conversation" aria-live="polite"></div>
         <div id="hr-example-result" aria-live="polite"></div>
-        <details class="example-result"><summary>What might this example produce?</summary><p><strong>Onboarding example.</strong> A fictional access plan might list email, calendar and a design tool for human review. No accounts are created and no approval request is sent.</p><p>This is a prewritten illustration for the default sample, not the result of your edits. No AI, CRM connection, or external action is used to show it.</p></details>
-        <div class="example-actions"><button class="btn btn-secondary" type="button" onclick="resetWorkflowExample('hr')">Reset sample</button></div><p class="form-note">Account provisioning is not enabled.</p>
+        <details class="example-result"><summary>What might this example produce?</summary><p>A designer needs email and Figma; the plan lists IT and design owners for review.</p><p>This is a prewritten illustration for the default sample, not the result of your edits. No AI, CRM connection, or external action is used to show it.</p></details>
       </div>
       <div id="hr-result"></div>
     </div>
@@ -1116,15 +1106,50 @@ async function compareExampleText() {
   } catch (error) { showError('comp-example-result', describeError(error)); }
 }
 
-async function previewAccessPlan() {
-  const selected = [['hr-example-email','email'],['hr-example-calendar','calendar'],['hr-example-design','design'],['hr-example-crm','crm'],['hr-example-code','code']].filter(([id]) => document.getElementById(id).checked).map(([,name]) => name);
+let onboardingMessages = [];
+let onboardingPlan = null;
+let onboardingVersion = 0;
+function loadOnboardingExample() {
+  document.getElementById('hr-chat-input').value = 'Onboard a fictional designer. They need email, calendar and Figma.';
+}
+async function sendOnboardingMessage() {
+  const input = document.getElementById('hr-chat-input');
+  const text = input.value.trim();
+  if (!text) return;
+  if (onboardingMessages.length >= 6) return showError('hr-example-result', 'Start over to begin a new conversation.');
+  const version = ++onboardingVersion;
+  const button = document.getElementById('hr-send');
+  button.disabled = true;
+  onboardingPlan = null;
   showLoading('hr-example-result');
   try {
-    const response = await fetch(API_URL + '/demo/onboarding-plan', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({role:document.getElementById('hr-role').value, requested_systems:selected})});
+    const messages = [...onboardingMessages, text];
+    const response = await fetch(API_URL + '/demo/onboarding-chat', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({messages})});
     const d = await readResponse(response);
-    const rows = d.recommendations.map(item => `<li><strong>${item.system}</strong>: ${item.reason} Review by ${item.approver}.</li>`).join('');
-    document.getElementById('hr-example-result').innerHTML = `<div class="result-card"><strong>Review required</strong><ul>${rows || '<li>No systems requested.</li>'}</ul><p>Baseline systems not requested: ${d.baseline_not_requested.join(', ') || 'None'}</p><p>${d.note}</p></div>`;
-  } catch (error) { showError('hr-example-result', describeError(error)); }
+    if (version !== onboardingVersion) return;
+    onboardingMessages = messages;
+    input.value = '';
+    document.getElementById('hr-conversation').innerHTML = onboardingMessages.map(m => `<p><strong>You:</strong> ${escapeValues(m)}</p>`).join('');
+    if (d.status === 'needs_information') {
+      document.getElementById('hr-example-result').innerHTML = `<div class="result-card"><strong>More information needed</strong><ul>${d.questions.map(q => `<li>${q}</li>`).join('')}</ul></div>`;
+    } else {
+      onboardingPlan = {role:d.role, systems:d.systems};
+      const rows = d.actions.map(a => `<li><strong>${a.system}</strong> — ${a.reason}. Review by ${a.approver}.</li>`).join('');
+      document.getElementById('hr-example-result').innerHTML = `<div class="result-card"><strong>Proposed access for ${d.role}</strong><ul>${rows}</ul><p>Review and correct the plan by sending another message.</p><button class="btn btn-secondary" type="button" onclick="simulateOnboarding()">Run fictional simulation</button></div>`;
+    }
+  } catch (error) { if (version === onboardingVersion) showError('hr-example-result', describeError(error)); }
+  finally { if (version === onboardingVersion) button.disabled = false; }
+}
+async function simulateOnboarding() {
+  if (!onboardingPlan) return;
+  const version = onboardingVersion;
+  try {
+    const response = await fetch(API_URL + '/demo/onboarding-simulate', {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...onboardingPlan,confirmation:'simulate'})});
+    const d = await readResponse(response);
+    if (version !== onboardingVersion) return;
+    const list = d.events.map(e => `<li>${e.step}${e.system ? ' · ' + e.system : ''}: ${e.status}</li>`).join('');
+    document.getElementById('hr-example-result').innerHTML += `<div class="result-card"><strong>Simulation results</strong><ul>${list}</ul><p>${d.note}</p></div>`;
+  } catch (error) { if (version === onboardingVersion) showError('hr-example-result', describeError(error)); }
 }
 
 const ALTERNATE_EXAMPLES = {
@@ -1173,10 +1198,12 @@ function resetWorkflowExample(page) {
     loadCRMDeals();
   }
   if (page === 'hr') {
-    ['hr-example-email', 'hr-example-calendar', 'hr-example-design'].forEach(id => { document.getElementById(id).checked = true; });
-    document.getElementById('hr-example-crm').checked = false;
-    document.getElementById('hr-example-code').checked = false;
-    document.getElementById('hr-role').value = 'design';
+    onboardingVersion++;
+    onboardingMessages = [];
+    onboardingPlan = null;
+    document.getElementById('hr-chat-input').value = '';
+    document.getElementById('hr-send').disabled = false;
+    document.getElementById('hr-conversation').innerHTML = '';
     document.getElementById('hr-example-result').innerHTML = '';
   }
   const today = new Date().toISOString().slice(0, 10);

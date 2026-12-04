@@ -1,0 +1,9 @@
+const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
+const html=fs.readFileSync('docs/index.html','utf8'), script=html.split('<script>').at(-1).split('</script>')[0];
+const elements={},el=id=>elements[id] ||= {value:'',textContent:'',innerHTML:'',disabled:false,style:{},classList:{add(){},remove(){}},replaceChildren(){this.innerHTML='';}};
+const document={getElementById:el,querySelectorAll:()=>[],addEventListener:(event,fn)=>{if(event==='DOMContentLoaded')fn();},createElement:()=>({})};
+const calls=[];
+const fetch=async (url,options)=>{calls.push({url,options}); return {ok:true,json:async()=>url.endsWith('/health')?{status:'healthy'}:url.endsWith('/demo/onboarding-chat')?{status:'ready_for_review',role:'design',systems:['email'],actions:[{system:'email',reason:'In role baseline',approver:'IT'}]}:{events:[{step:'provisioning',status:'not_executed'}],note:'Simulation only'}}};
+const c=vm.createContext({document,window:{GTM_API_URL:'https://demo.example/'},location:{hostname:'amitakashid.github.io',origin:'https://amitakashid.github.io'},fetch,Date,console,alert(){}});
+vm.runInContext(script,c);
+(async()=>{el('hr-chat-input').value='Onboard a designer with email';await c.sendOnboardingMessage();assert.match(el('hr-example-result').innerHTML,/Proposed access for design/);await c.simulateOnboarding();assert.match(el('hr-example-result').innerHTML,/not_executed/);assert.match(el('hr-example-result').innerHTML,/Simulation only/);assert.equal(JSON.parse(calls.find(x=>x.url.endsWith('/demo/onboarding-simulate')).options.body).confirmation,'simulate');c.resetWorkflowExample('hr');assert.equal(el('hr-conversation').innerHTML,'');console.log('Onboarding chat plan and explicitly fictional simulation passed')})().catch(err=>{console.error(err);process.exit(1)});

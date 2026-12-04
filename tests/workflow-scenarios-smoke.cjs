@@ -33,6 +33,6 @@ vm.runInContext(script,c);
   c.resetWorkflowExample('meetings');
   assert.match(el('meeting-transcript').value,/dashboard/);
   c.resetWorkflowExample('hr');
-  assert.equal(el('hr-role').value,'design');
+  assert.equal(el('hr-chat-input').value,'');
   console.log('Default scenarios, reset, hosted availability and CRM date boundaries passed');
 })().catch(err=>{console.error(err);process.exit(1)});
