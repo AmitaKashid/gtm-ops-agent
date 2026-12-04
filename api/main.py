@@ -96,7 +96,7 @@ async def workspace_browser_config():
             raise ValueError('Invalid client ID')
     except ValueError:
         raise HTTPException(status_code=503, detail='Workspace sign-in is not configured') from None
-    return JSONResponse({'issuer': issuer.rstrip('/'), 'client_id': client_id, 'routing_ledger_enabled': os.getenv('WORKSPACE_ROUTING_LEDGER_ENABLED', '').lower() == 'true'}, headers={'Cache-Control': 'no-store'})
+    return JSONResponse({'issuer': issuer.rstrip('/'), 'client_id': client_id, 'routing_ledger_enabled': os.getenv('WORKSPACE_ROUTING_LEDGER_ENABLED', '').lower() == 'true', 'hubspot_review_enabled': os.getenv('WORKSPACE_HUBSPOT_ENABLED', '').lower() == 'true'}, headers={'Cache-Control': 'no-store'})
 
 
 @app.get("/", include_in_schema=False)

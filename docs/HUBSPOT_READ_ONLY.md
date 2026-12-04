@@ -53,3 +53,21 @@ The optional [local n8n-to-GTM bridge](N8N_HUBSPOT_BRIDGE.md) connects a new n8n
 ## Per-record presence insights
 
 For an operator-controlled test account, `.venv\Scripts\python.exe -m integrations.hubspot --insights` produces a record-position breakdown and suggested verification checks from the same bounded read-only fetch. These positions are not durable IDs and cannot be used as links back to a HubSpot record. Missing or unreturned fields are not proof of defects. The tool does not write CRM records, create tasks, send notifications or classify deals based on last customer contact. The public dashboard uses fictional, user-editable flags and never accesses the operator's token or account.
+
+## Optional hosted workspace test-account review
+
+The authenticated workspace can optionally run the same read-only review for
+one configured organization. It is disabled by default. Configuration belongs
+on the workspace service, never in the public dashboard or Git:
+
+- `WORKSPACE_HUBSPOT_ENABLED=true`
+- `WORKSPACE_HUBSPOT_ORGANIZATION_ID=<one workspace organization UUID>`
+- `WORKSPACE_HUBSPOT_ACCESS_TOKEN=<read-only test-account token>`
+
+Only an authenticated owner or admin of that organization may invoke the
+endpoint. It reads at most 100 records; `truncated` means more may exist. It
+returns field-presence insights only; no HubSpot changes are made. A production
+rollout still requires a real security and privacy review, a durable audit trail,
+separate per-tenant credentials and integration testing. Do not configure this
+against a real company's CRM for the public demo. The GitHub Pages demo uses
+fictional inputs and cannot access the credential.

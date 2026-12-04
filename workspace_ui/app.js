@@ -12,6 +12,7 @@ async function loadConfig() {
   const config = await response.json();
   issuer = config.issuer; clientId = config.client_id;
   routingLedgerEnabled = config.routing_ledger_enabled === true; $('routing-ledger').hidden = !routingLedgerEnabled;
+  $('hubspot-card').hidden = config.hubspot_review_enabled !== true;
 }
 let accessToken = null;
 let organizations = [];
@@ -21,6 +22,7 @@ let crmRequestVersion = 0;
 let dealRequestVersion = 0;
 let workspaceScanVersion = 0;
 let routingVersion = 0;
+let hubspotVersion = 0;
 const $ = id => document.getElementById(id);
 const b64 = bytes => btoa(String.fromCharCode(...bytes)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 function message(text, error = false) { const box = $('message'); box.textContent = text; box.classList.toggle('error', error); }
@@ -122,8 +124,8 @@ async function loadWorkspace() {
 }
 
 $('sign-in').addEventListener('click', () => signIn().catch(() => message('Could not start sign-in. Check the workspace configuration and try again.', true)));
-$('sign-out').addEventListener('click', () => { sessionVersion++; accountRequestVersion++; crmRequestVersion++; dealRequestVersion++; workspaceScanVersion++; clearRouting(); accessToken = null; organizations = []; $('organization').replaceChildren(); $('account-list').replaceChildren(); $('deal-account').replaceChildren(); $('deal-list').replaceChildren(); $('account-status').textContent = ''; $('deals-status').textContent = ''; for (const id of ['account-name','deal-name','deal-stage','deal-owner','deal-value','deal-email','deal-phone','deal-contact-date','deal-stage-date']) $(id).value = ''; $('crm-result').textContent = ''; $('crm-workspace-result').textContent = ''; $('workspace').hidden = true; $('sign-in').hidden = false; $('sign-out').hidden = true; message('Signed out of this workspace. Your identity-provider session may still be active.'); });
-$('organization').addEventListener('change', () => { accountRequestVersion++; dealRequestVersion++; crmRequestVersion++; workspaceScanVersion++; clearRouting(); $('account-list').replaceChildren(); $('deal-account').replaceChildren(); $('deal-list').replaceChildren(); $('account-status').textContent = ''; $('deals-status').textContent = ''; for (const id of ['account-name','deal-name','deal-stage','deal-owner','deal-value','deal-email','deal-phone','deal-contact-date','deal-stage-date']) $(id).value = ''; $('crm-result').textContent = ''; $('crm-workspace-result').textContent = ''; $('deal-submit').disabled = true; Promise.all([loadAccounts(), loadDeals()]).catch(err => message(err.message, true)); });
+$('sign-out').addEventListener('click', () => { sessionVersion++; accountRequestVersion++; crmRequestVersion++; dealRequestVersion++; workspaceScanVersion++; hubspotVersion++; $('hubspot-result').textContent = ''; $('hubspot-review').disabled = false; clearRouting(); accessToken = null; organizations = []; $('organization').replaceChildren(); $('account-list').replaceChildren(); $('deal-account').replaceChildren(); $('deal-list').replaceChildren(); $('account-status').textContent = ''; $('deals-status').textContent = ''; for (const id of ['account-name','deal-name','deal-stage','deal-owner','deal-value','deal-email','deal-phone','deal-contact-date','deal-stage-date']) $(id).value = ''; $('crm-result').textContent = ''; $('crm-workspace-result').textContent = ''; $('workspace').hidden = true; $('sign-in').hidden = false; $('sign-out').hidden = true; message('Signed out of this workspace. Your identity-provider session may still be active.'); });
+$('organization').addEventListener('change', () => { accountRequestVersion++; dealRequestVersion++; crmRequestVersion++; workspaceScanVersion++; hubspotVersion++; $('hubspot-result').textContent = ''; $('hubspot-review').disabled = false; clearRouting(); $('account-list').replaceChildren(); $('deal-account').replaceChildren(); $('deal-list').replaceChildren(); $('account-status').textContent = ''; $('deals-status').textContent = ''; for (const id of ['account-name','deal-name','deal-stage','deal-owner','deal-value','deal-email','deal-phone','deal-contact-date','deal-stage-date']) $(id).value = ''; $('crm-result').textContent = ''; $('crm-workspace-result').textContent = ''; $('deal-submit').disabled = true; Promise.all([loadAccounts(), loadDeals()]).catch(err => message(err.message, true)); });
 function clearRouting() {
   routingVersion++;
   for (const id of ['routing-domain','routing-size','routing-owner']) $(id).value = '';
@@ -165,6 +167,20 @@ $('routing-record').addEventListener('click', async () => {
     button.textContent = 'Replay same event';
   } catch (err) { if (currentSession === sessionVersion && version === routingVersion && organization === $('organization').value) $('routing-record-result').textContent = 'Could not record this decision. Check that the ledger is configured and try again.'; }
   finally { if (currentSession === sessionVersion && version === routingVersion && input === lastRoutingInput) button.disabled = false; }
+});
+$('hubspot-review').addEventListener('click', async () => {
+  const organization = $('organization').value, currentSession = sessionVersion, version = ++hubspotVersion;
+  if (!organization || !accessToken) return;
+  const button = $('hubspot-review'); button.disabled = true;
+  $('hubspot-result').textContent = 'Reviewing test-account fields…';
+  try {
+    const data = await api('/workspace/organizations/' + encodeURIComponent(organization) + '/hubspot/review', {method:'POST'});
+    if (currentSession !== sessionVersion || version !== hubspotVersion || organization !== $('organization').value) return;
+    const r = data.result;
+    $('hubspot-result').textContent = `Read ${r.deals_read} deals; ${r.candidates} have fields to verify (${r.checks_count} checks). ${r.truncated ? 'Additional records were not reviewed. ' : ''}${r.note}`;
+  } catch (error) {
+    if (currentSession === sessionVersion && version === hubspotVersion && organization === $('organization').value) $('hubspot-result').textContent = 'HubSpot review unavailable. Check your permissions and integration settings.';
+  } finally { if (version === hubspotVersion) button.disabled = false; }
 });
 $('crm-scan').addEventListener('click', async () => {
   const organization = $('organization').value, currentSession = sessionVersion, requestVersion = ++crmRequestVersion;

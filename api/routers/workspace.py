@@ -24,6 +24,8 @@ from workspace_security.database_guard import UnsafeDatabaseRole, require_safe_d
 from workspace_security.identity import IdentitySettings, InvalidAccessToken, verify_access_token
 from workspace_security.rate_limit import RateLimitConfigurationError, configured_limit, consume_workspace_request
 from api.routers.crm import CRMRequest, CRMResponse, DealInput, analyze_crm
+from integrations.hubspot.client import fetch_deals, HubSpotError
+from integrations.hubspot.insights import review_batch
 
 logger = logging.getLogger(__name__)
 router = APIRouter(prefix='/workspace', tags=['Workspace'])
@@ -217,6 +219,32 @@ async def scan_workspace_crm(organization_id: UUID, identity=Depends(workspace_i
     except HTTPException:
         logger.error('Workspace CRM scan failed')
         raise HTTPException(status_code=500, detail='CRM scan failed') from None
+
+
+@router.post('/organizations/{organization_id}/hubspot/review')
+async def review_hubspot(organization_id: UUID, response: Response, identity=Depends(workspace_identity), conn=Depends(workspace_connection)):
+    """Opt-in single-organization, admin-only, bounded read-only integration."""
+    if os.getenv('WORKSPACE_HUBSPOT_ENABLED', '').lower() != 'true':
+        raise HTTPException(status_code=404, detail='Not found')
+    try:
+        allowed_org = UUID(os.getenv('WORKSPACE_HUBSPOT_ORGANIZATION_ID', ''))
+    except (ValueError, TypeError):
+        raise HTTPException(status_code=503, detail='HubSpot review is not configured') from None
+    if organization_id != allowed_org:
+        raise HTTPException(status_code=404, detail='Not found')
+    token = os.getenv('WORKSPACE_HUBSPOT_ACCESS_TOKEN', '')
+    if not token:
+        raise HTTPException(status_code=503, detail='HubSpot review is not configured')
+    try:
+        async with conn.transaction():
+            await require_membership(conn, identity, organization_id, Permission.MANAGE_MEMBERS)
+            batch = await asyncio.wait_for(fetch_deals(token, 100), timeout=30)
+    except AccessDenied:
+        raise HTTPException(status_code=403, detail='Access denied') from None
+    except (HubSpotError, TimeoutError):
+        raise HTTPException(status_code=502, detail='HubSpot review unavailable; check the integration configuration.') from None
+    response.headers['Cache-Control'] = 'no-store'
+    return {'mode':'authenticated_read_only', 'result':review_batch(batch)}
 
 
 @router.post('/organizations/{organization_id}/routing/preview')
