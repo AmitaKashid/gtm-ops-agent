@@ -716,6 +716,17 @@
         <p class="form-note">Unreturned fields require verification and are not confirmed defects. Contact dates, time in stage, email and phone are not evaluated. No action was taken.</p>
       </div>
       <p id="crm-review-error" role="status" aria-live="polite"></p>
+      <div class="card"><div class="card-title">HubSpot-shaped pipeline review</div>
+        <p class="form-note">Edit the fictional field-presence flags, then run the same review logic used by the read-only connector. This demo does not connect to your HubSpot account. Do not enter real CRM data.</p>
+        <label for="hubspot-presence">Fictional records (true = field returned)</label>
+        <textarea id="hubspot-presence" rows="9" style="width:100%;font-family:monospace">[
+  {"owner_returned": false, "stage_returned": true, "amount_returned": true, "last_modified_returned": true},
+  {"owner_returned": true, "stage_returned": true, "amount_returned": false, "last_modified_returned": true},
+  {"owner_returned": true, "stage_returned": true, "amount_returned": true, "last_modified_returned": true}
+]</textarea>
+        <button class="btn btn-primary" type="button" onclick="runHubspotInsights()">Review fictional records</button>
+        <div id="hubspot-insight-output" aria-live="polite"></div>
+      </div>
     </div>
 
     <!-- Fixed examples use the same policy as the authenticated workspace. -->
@@ -921,10 +932,12 @@ function setApiUrl() {
 let sandboxVersion = 0;
 let routingDemoVersion = 0;
 let crmReviewDemoVersion = 0;
+let hubspotInsightsVersion = 0;
 function showPage(page) {
   sandboxVersion++;
   routingDemoVersion++;
   crmReviewDemoVersion++;
+  hubspotInsightsVersion++;
   document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
   document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
   document.getElementById('page-' + page).classList.add('active');
@@ -976,6 +989,20 @@ async function runRoutingDemo() {
     document.getElementById('routing-reason').textContent = data.result.reason.replaceAll('_', ' ');
     error.textContent = ''; result.hidden = false;
   } catch (e) { if (version === routingDemoVersion && document.getElementById('routing-scenario').value === scenario) error.textContent = 'Could not load the example. The service may be starting; please try again.'; }
+}
+
+async function runHubspotInsights() {
+  const version = ++hubspotInsightsVersion;
+  showLoading('hubspot-insight-output');
+  try {
+    const records = JSON.parse(document.getElementById('hubspot-presence').value);
+    const response = await fetch(API_URL + '/demo/hubspot-insights', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({records})});
+    const data = await readResponse(response);
+    if (version !== hubspotInsightsVersion) return;
+    const result = data.result;
+    const rows = result.records.map(r => `<li><strong>Record ${r.record_number}</strong>: owner ${r.owner_returned ? 'returned' : 'unreturned or empty'}, stage ${r.stage_returned ? 'returned' : 'unreturned or empty'}, amount ${r.amount_returned ? 'returned' : 'unreturned or empty'}. ${r.verification_checks.join(' ') || 'No field-presence checks flagged.'}</li>`).join('');
+    document.getElementById('hubspot-insight-output').innerHTML = `<div class="result-card"><strong>${result.candidates} records to verify · ${result.checks_count} checks</strong><ul>${rows}</ul><p>${result.note}</p></div>`;
+  } catch (error) { if (version === hubspotInsightsVersion) showError('hubspot-insight-output', describeError(error)); }
 }
 
 async function runCrmReviewDemo() {

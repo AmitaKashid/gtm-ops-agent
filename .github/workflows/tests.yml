@@ -54,6 +54,8 @@ jobs:
         run: node tests/workflow-results-smoke.cjs
       - name: Check onboarding conversation
         run: node tests/onboarding-chat-smoke.cjs
+      - name: Check HubSpot insight example
+        run: node tests/hubspot-insights-smoke.cjs
       - name: Check HubSpot workflow aggregation
         run: node tests/n8n-hubspot-smoke.cjs
       - name: Check n8n local CRM bridge template

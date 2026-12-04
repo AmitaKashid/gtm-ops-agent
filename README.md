@@ -23,7 +23,7 @@ The routing policy makes a proposal; it does not persist event IDs across reques
 
 ## Try the demo
 
-Lead, email and meeting pages offer selectable, editable fictional examples. Live analysis uses the configured model and shows actual returned results; meeting results include extracted tasks, owners and deadlines. Prepared outcomes are illustrations and do not reflect edits. The CRM sample scan uses rule-based analysis. Competitor snapshot comparison and rule-based onboarding planning run through the API using the inputs you provide. External website scanning, approvals and provisioning remain disabled in the hosted public demo.
+Lead, email and meeting pages offer selectable, editable fictional examples. Live analysis uses the configured model and shows actual returned results; meeting results include extracted tasks, owners and deadlines. Prepared outcomes are illustrations and do not reflect edits. The CRM sample scan uses rule-based analysis. Competitor snapshot comparison and conversational onboarding planning run through the API using fictional inputs. The onboarding chat calls the configured model and shows a clearly labeled simulation. External website scanning, real approvals and provisioning remain disabled in the hosted public demo.
 
 Use fictional information only. Review generated output before relying on it. The free service may take a minute to wake after inactivity, and usage may be limited.
 
@@ -34,7 +34,7 @@ Use fictional information only. Review generated output before relying on it. Th
 | Meeting intelligence | Analyzes a pasted transcript and prepares a summary and action items. It does not create tasks in external systems by itself. |
 | CRM hygiene | Scans editable sample deals with deterministic rules and shows each deal, calculation and alert. The demo does not connect to a CRM. |
 | Competitor intelligence | Compare submitted feature and price snapshots; no website is fetched or verified. |
-| HR onboarding | Generate a role-baseline access plan for review; no approval is sent and no access is granted. |
+| HR onboarding | Describe a fictional request, answer follow-up questions, review the plan and run a simulation; no real action is taken. |
 
 The demo is not a production system: there is no user authentication or tenant isolation, the request limit is in memory, and external provider access can fail or run out of quota. Do not submit personal, confidential, or customer information.
 
@@ -74,6 +74,10 @@ To measure meeting action extraction against five synthetic development cases af
 This reports strict lexical task, owner, and deadline matches and separately counts unavailable runs. A correct paraphrase can fail the lexical check; five synthetic cases do not establish production accuracy. The command calls the configured model and results may vary. Do not publish claims until a run has been reviewed.
 
 The [sandbox validation](evaluation/SANDBOX_VALIDATION.md) checks 648 combinations of fictional inputs against an explicit decision table. The [CRM rule evaluation](evaluation/CRM_RULES_BENCHMARK.md) records a reproducible before-and-after experiment on 32 synthetic edge cases. Its limitations and raw results are included; the numbers are not estimates of real-world accuracy.
+
+## HubSpot read-only review
+
+The public CRM field-review page includes editable **fictional presence flags**, evaluated using the same insight rules as the connector; it does not access your HubSpot account. An operator can run `python -m integrations.hubspot --insights` with a privately configured read-only token. Results use record positions, not CRM identifiers, and unreturned properties require verification. The connector does not verify account type; no CRM write is performed. Last-modified is not customer-contact time. See [HubSpot read-only guide](docs/HUBSPOT_READ_ONLY.md).
 
 ## n8n workflows
 
